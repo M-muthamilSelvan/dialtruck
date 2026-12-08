@@ -1,0 +1,631 @@
+
+<div class="customer-shell">
+  <aside class="customer-sidebar">
+    <div class="customer-brand">
+      <div class="brand-mark">D</div>
+      <div>
+        <strong>DialTruck</strong>
+        <small>CUSTOMER PORTAL</small>
+      </div>
+    </div>
+
+    <p class="sidebar-label">MY WORKSPACE</p>
+
+    <nav class="customer-nav">
+      <button
+        type="button"
+        [class.active]="activeSection === 'overview'"
+        (click)="selectSection('overview')">
+        <span>▦</span> Overview
+      </button>
+
+      <button
+        type="button"
+        [class.active]="activeSection === 'booking'"
+        (click)="requestBooking()">
+        <span>▤</span> Book a Service
+      </button>
+
+      <button
+        type="button"
+        [class.active]="activeSection === 'bookings'"
+        (click)="requestBookings()">
+        <span>▣</span> My Bookings
+      </button>
+
+      <button
+        type="button"
+        [class.active]="activeSection === 'payments'"
+        (click)="requestPayments()">
+        <span>₹</span> Payments &amp; Receipts
+      </button>
+
+      <button
+        type="button"
+        [class.active]="activeSection === 'profile'"
+        (click)="selectSection('profile')">
+        <span>♙</span> My Profile
+      </button>
+
+      <button
+        type="button"
+        [class.active]="activeSection === 'support'"
+        (click)="selectSection('support')">
+        <span>ⓘ</span> Help &amp; Support
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="access-status">
+        <span class="status-dot"></span>
+        Customer access
+      </div>
+
+      <small>DialTruck Service Portal</small>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()">
+        <span>↪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="customer-main">
+    <header class="dashboard-header">
+      <div>
+        <p class="eyebrow">YOUR DIALTRUCK ACCOUNT</p>
+
+        <h1>
+          {{
+            activeSection === 'overview' ? 'Dashboard Overview' :
+            activeSection === 'booking' ? 'Book a Service' :
+            activeSection === 'bookings' ? 'My Bookings' :
+            activeSection === 'payments' ? 'Payments & Receipts' :
+            activeSection === 'profile' ? 'My Profile' :
+            'Help & Support'
+          }}
+        </h1>
+
+        <p class="page-description">
+          Manage your service requests and account.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="close-dashboard"
+        aria-label="Close customer dashboard"
+        (click)="close()">
+        ×
+      </button>
+    </header>
+
+    <!-- OVERVIEW -->
+    <ng-container *ngIf="activeSection === 'overview'">
+      <section class="welcome-card">
+        <div>
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h2>Welcome back, {{ customerName }}!</h2>
+          <p>
+            Book a service, track your requests and manage your payments
+            from one place.
+          </p>
+        </div>
+
+        <div class="welcome-avatar">
+          {{ customerName.charAt(0).toUpperCase() }}
+        </div>
+      </section>
+
+      <h2 class="section-title">Quick actions</h2>
+
+      <div class="action-grid">
+        <button
+          type="button"
+          class="action-card"
+          (click)="requestBooking()">
+          <span class="action-icon">＋</span>
+          <strong>Book a Service</strong>
+          <span>Request a cleaning service</span>
+          <span class="action-link">Create booking ↗</span>
+        </button>
+
+        <button
+          type="button"
+          class="action-card"
+          (click)="requestBookings()">
+          <span class="action-icon">▤</span>
+          <strong>My Bookings</strong>
+          <span>Review your service requests</span>
+          <span class="action-link">View bookings ↗</span>
+        </button>
+
+        <button
+          type="button"
+          class="action-card"
+          (click)="requestPayments()">
+          <span class="action-icon">₹</span>
+          <strong>Payments &amp; Receipts</strong>
+          <span>Review payments and receipts</span>
+          <span class="action-link">View payments ↗</span>
+        </button>
+      </div>
+
+      <section class="information-card">
+        <div>
+          <p class="eyebrow">NEED A HAND?</p>
+          <h2>We're here to help.</h2>
+          <p>Contact the DialTruck team about your service request.</p>
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="selectSection('support')">
+          Contact support ↗
+        </button>
+      </section>
+    </ng-container>
+
+<!-- BOOK A SERVICE -->
+<ng-container *ngIf="activeSection === 'booking'">
+  <section class="content-card booking-form-card">
+    <p class="eyebrow">NEW SERVICE REQUEST</p>
+    <h2>Book a Service</h2>
+    <p class="muted">
+      Select a service and provide your property details.
+    </p>
+
+    <div class="booking-message" *ngIf="bookingSuccess" role="status">
+      <strong>{{ bookingSuccess }}</strong>
+      <p *ngIf="createdBookingId">
+        Booking reference: {{ createdBookingId }}
+      </p>
+      <button type="button" class="primary-button"
+              (click)="requestBookings()">
+        View My Bookings
+      </button>
+    </div>
+
+    <div class="booking-message error"
+         *ngIf="bookingError" role="alert">
+      {{ bookingError }}
+    </div>
+
+    <div class="booking-message error"
+         *ngIf="servicesError" role="alert">
+      {{ servicesError }}
+      <button type="button" (click)="loadServices()">Retry</button>
+    </div>
+
+    <p *ngIf="servicesLoading" role="status">
+      Loading available services...
+    </p>
+
+    <form *ngIf="!servicesLoading"
+          #customerBookingForm="ngForm"
+          (ngSubmit)="submitCustomerBooking()">
+
+      <div class="booking-form-grid">
+        <div class="profile-field">
+          <label for="booking-service">Service *</label>
+          <select id="booking-service"
+                  name="serviceName"
+                  [(ngModel)]="bookingForm.serviceName"
+                  required>
+            <option value="" disabled>Select a service</option>
+            <option *ngFor="let service of services"
+                    [value]="service.name">
+              {{ service.name }}
+            </option>
+          </select>
+
+          <small *ngIf="services.length === 0 && !servicesError">
+            No active services are available right now.
+          </small>
+        </div>
+
+        <div class="profile-field">
+          <label for="booking-property">Property type *</label>
+          <select id="booking-property"
+                  name="propertyType"
+                  [(ngModel)]="bookingForm.propertyType"
+                  required>
+            <option value="">Select property type</option>
+            <option value="Individual House">Individual House</option>
+            <option value="Apartment">Apartment</option>
+            <option value="Commercial Building">Commercial Building</option>
+            <option value="Construction Site">Construction Site</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="profile-field full-width">
+          <label for="booking-address">Full address *</label>
+          <input id="booking-address"
+                 name="address"
+                 [(ngModel)]="bookingForm.address"
+                 maxlength="200"
+                 required
+                 placeholder="Door number, street and landmark">
+        </div>
+
+        <div class="profile-field">
+          <label for="booking-area">Area / City *</label>
+          <input id="booking-area"
+                 name="area"
+                 [(ngModel)]="bookingForm.area"
+                 maxlength="100"
+                 required
+                 placeholder="Enter your area">
+        </div>
+
+        <div class="profile-field">
+          <label for="booking-postal">PIN code</label>
+          <input id="booking-postal"
+                 name="postalCode"
+                 [(ngModel)]="bookingForm.postalCode"
+                 maxlength="10"
+                 placeholder="Postal code">
+        </div>
+
+        <div class="profile-field">
+          <label for="booking-date">Preferred service date</label>
+          <input id="booking-date"
+                 name="preferredDate"
+                 type="date"
+                 [min]="minimumBookingDate"
+                 [(ngModel)]="bookingForm.preferredDate">
+        </div>
+
+        <div class="profile-field full-width">
+          <label for="booking-description">Additional details</label>
+          <textarea id="booking-description"
+                    name="description"
+                    [(ngModel)]="bookingForm.description"
+                    maxlength="2000"
+                    rows="4"
+                    placeholder="Describe your service requirements"></textarea>
+        </div>
+      </div>
+
+      <button type="submit"
+              class="primary-button"
+              [disabled]="bookingSubmitting ||
+                          customerBookingForm.invalid ||
+                          services.length === 0">
+        {{ bookingSubmitting ? 'Submitting...' : 'Submit Booking Request' }}
+      </button>
+    </form>
+  </section>
+</ng-container>
+
+
+    <!-- MY BOOKINGS -->
+     
+<ng-container *ngIf="activeSection === 'bookings'">
+  <section class="bookings-page">
+    <div class="bookings-heading">
+      <div>
+        <p class="eyebrow">YOUR SERVICE REQUESTS</p>
+        <h2>My Bookings</h2>
+        <p class="muted">
+          Review your requests, booking status and quotations.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="refreshBookings()"
+        [disabled]="bookingsLoading">
+        {{ bookingsLoading ? 'Refreshing...' : '↻ Refresh' }}
+      </button>
+    </div>
+
+    <div class="booking-summary">
+      <div class="summary-card">
+        <span>Total bookings</span>
+        <strong>{{ totalBookings }}</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Pending bookings</span>
+        <strong>{{ pendingBookings }}</strong>
+      </div>
+    </div>
+
+    <div class="booking-message" *ngIf="bookingsLoading" role="status">
+      Loading your bookings...
+    </div>
+
+    <div class="booking-message error" *ngIf="bookingsError" role="alert">
+      {{ bookingsError }}
+      <button type="button" (click)="refreshBookings()">Try again</button>
+    </div>
+
+    <div
+      class="empty-bookings"
+      *ngIf="!bookingsLoading && !bookingsError && bookings.length === 0">
+      <div class="empty-icon">▤</div>
+      <h3>No bookings yet</h3>
+      <p>Your service requests will appear here once you create a booking.</p>
+      <button type="button" class="primary-button" (click)="requestBooking()">
+        Book a Service ↗
+      </button>
+    </div>
+
+    <div
+      class="customer-booking-list"
+      *ngIf="!bookingsLoading && bookings.length > 0">
+      <article class="customer-booking-card" *ngFor="let item of bookings">
+        <div class="customer-booking-top">
+          <div>
+            <span class="booking-reference">BOOKING REFERENCE</span>
+            <small>{{ item.id }}</small>
+          </div>
+          <span class="customer-booking-status">
+            {{ item.status }}
+          </span>
+        </div>
+
+        <h3>{{ item.serviceName }}</h3>
+        <p>{{ item.propertyType }} · {{ item.area }}</p>
+        <p>{{ item.address }}</p>
+
+        <p *ngIf="item.preferredDate">
+          Preferred date:
+          {{ item.preferredDate | date:'mediumDate' }}
+        </p>
+
+        <div class="booking-amount" *ngIf="item.quotedAmount != null">
+          <span>Quoted amount</span>
+          <strong>
+            {{ item.quotedAmount | currency:'INR':'symbol':'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="booking-card-footer">
+          <span>Created {{ item.createdAt | date:'mediumDate' }}</span>
+
+          <button
+            type="button"
+            class="primary-button"
+            *ngIf="item.quotedAmount != null
+              && item.quotedAmount > 0
+              && item.status !== 'Cancelled'
+              && item.status !== 'Completed'
+              && item.status !== 'Paid'"
+            (click)="requestPaymentsFromParent()">
+            Continue to Payments ↗
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+</ng-container>
+
+
+    <!-- PAYMENTS AND RECEIPTS -->
+     <ng-container *ngIf="activeSection === 'payments'">
+  <section class="payments-page">
+
+    <div class="payments-heading">
+      <div>
+        <p class="eyebrow">PAYMENT HISTORY</p>
+        <h2>Payments &amp; Receipts</h2>
+        <p class="muted">
+          Pay approved quotations and review your verified transactions.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="paymentsLoading"
+        (click)="refreshCustomerPayments()">
+        {{ paymentsLoading ? 'Refreshing...' : '↻ Refresh payments' }}
+      </button>
+    </div>
+
+    <div class="payment-summary-grid">
+      <article class="payment-summary-card">
+        <span>Total transactions</span>
+        <strong>{{ totalPayments }}</strong>
+      </article>
+
+      <article class="payment-summary-card">
+        <span>Successful payments</span>
+        <strong>{{ successfulPayments }}</strong>
+      </article>
+
+      <article class="payment-summary-card">
+        <span>Total paid</span>
+        <strong>{{ totalPaidAmount | currency:'INR':'symbol':'1.2-2' }}</strong>
+      </article>
+    </div>
+
+    <div class="booking-message" *ngIf="paymentsLoading" role="status">
+      Loading your payments...
+    </div>
+
+    <div class="booking-message error" *ngIf="paymentsError" role="alert">
+      {{ paymentsError }}
+      <button type="button" (click)="refreshCustomerPayments()">
+        Try again
+      </button>
+    </div>
+
+    <div class="booking-message" *ngIf="paymentMessage" role="status">
+      {{ paymentMessage }}
+    </div>
+
+    <div class="booking-message error" *ngIf="paymentError" role="alert">
+      {{ paymentError }}
+    </div>
+
+    <section class="content-card">
+      <p class="eyebrow">READY FOR PAYMENT</p>
+      <h3>Approved quotations</h3>
+
+      <p class="muted" *ngIf="!paymentsLoading && eligibleBookings.length === 0">
+        No unpaid quotations are currently available.
+        Once a quotation is approved, it will appear here.
+      </p>
+
+      <article
+        class="customer-booking-card"
+        *ngFor="let booking of eligibleBookings">
+
+        <div class="customer-booking-top">
+          <div>
+            <h3>{{ booking.serviceName }}</h3>
+            <p class="muted">
+              {{ booking.propertyType }} · {{ booking.area }}
+            </p>
+          </div>
+
+          <strong class="booking-amount">
+            {{ booking.quotedAmount | currency:'INR':'symbol':'1.2-2' }}
+          </strong>
+        </div>
+
+        <p class="muted">{{ booking.address }}</p>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="payingBookingId !== null"
+          (click)="payForBooking(booking)">
+          {{
+            payingBookingId === booking.id
+              ? 'Opening secure checkout...'
+              : 'Pay Now ↗'
+          }}
+        </button>
+      </article>
+    </section>
+
+    <section class="content-card">
+      <p class="eyebrow">YOUR TRANSACTIONS</p>
+      <h3>Payment history and receipts</h3>
+
+      <p
+        class="muted"
+        *ngIf="!paymentsLoading && !paymentsError && payments.length === 0">
+        No payment transactions found yet.
+      </p>
+
+      <article class="customer-booking-card" *ngFor="let payment of payments">
+        <div class="customer-booking-top">
+          <div>
+            <h3>{{ payment.bookingService }}</h3>
+            <p class="muted">
+              {{ payment.bookingArea }} · {{ payment.bookingAddress }}
+            </p>
+          </div>
+
+          <span class="customer-booking-status">
+            {{ payment.status }}
+          </span>
+        </div>
+
+        <div class="payment-detail-row">
+          <span>Amount</span>
+          <strong>
+            {{ payment.amount | currency:(payment.currency || 'INR'):'symbol':'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="payment-detail-row">
+          <span>Payment ID</span>
+          <span>{{ payment.razorpayPaymentId || 'Not paid' }}</span>
+        </div>
+
+        <div class="payment-detail-row">
+          <span>Date paid</span>
+          <span>
+            {{ payment.paidAt ? (payment.paidAt | date:'medium') : 'Pending' }}
+          </span>
+        </div>
+
+        <button
+          *ngIf="payment.status?.toLowerCase() === 'paid' && payment.razorpayPaymentId"
+          type="button"
+          class="primary-button"
+          (click)="printCustomerReceipt(payment)">
+          Print receipt ↗
+        </button>
+      </article>
+    </section>
+
+  </section>
+</ng-container>
+
+    <!-- MY PROFILE -->
+    <ng-container *ngIf="activeSection === 'profile'">
+      <section class="content-card">
+        <div class="profile-avatar">
+          {{ customerName.charAt(0).toUpperCase() }}
+        </div>
+
+        <h2>{{ customerName }}</h2>
+        <p class="muted">Customer account</p>
+
+        <div class="profile-field">
+          <label>Full name</label>
+          <p>{{ customerName }}</p>
+        </div>
+
+        <div class="profile-field">
+          <label>Email address</label>
+          <p>{{ customerEmail || 'Not available' }}</p>
+        </div>
+
+        <p class="muted">
+          Profile editing can be added when the backend supports
+          updating customer account details.
+        </p>
+      </section>
+    </ng-container>
+
+    <!-- HELP AND SUPPORT -->
+    <ng-container *ngIf="activeSection === 'support'">
+      <section class="content-card">
+        <p class="eyebrow">CUSTOMER SUPPORT</p>
+        <h2>How can we help?</h2>
+        <p class="muted">
+          Contact our team for assistance with bookings, quotations
+          and service arrangements.
+        </p>
+
+        <div class="support-links">
+          <a href="tel:+917448680842">
+            <span>☎</span>
+            <span>
+              <strong>Call DialTruck</strong>
+              <small>+91 74486 80842</small>
+            </span>
+          </a>
+
+          <a
+            href="https://wa.me/917448680842"
+            target="_blank"
+            rel="noopener noreferrer">
+            <span>◉</span>
+            <span>
+              <strong>WhatsApp support</strong>
+              <small>Chat with our team</small>
+            </span>
+          </a>
+        </div>
+      </section>
+    </ng-container>
+
+    <footer class="dashboard-footer">
+      DialTruck · Local service. Done right.
+    </footer>
+  </main>
+</div>

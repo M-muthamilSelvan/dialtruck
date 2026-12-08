@@ -1,0 +1,1412 @@
+<div class="admin-overlay">
+
+  <section class="admin-panel" role="dialog" aria-modal="true"
+
+           aria-labelledby="admin-title">
+
+    <!-- SIDEBAR -->
+
+    <aside class="admin-sidebar">
+
+      <div class="sidebar-brand">
+
+        <div class="brand-mark">D</div>
+
+        <div>
+
+          <strong>DialTruck</strong>
+
+          <small>ADMIN CONSOLE</small>
+
+        </div>
+
+      </div>
+
+      <p class="sidebar-label">WORKSPACE</p>
+
+      <nav class="sidebar-nav" aria-label="Admin navigation">
+
+        <button type="button"
+
+                [class.active]="activeSection === 'overview'"
+
+                (click)="setActiveSection('overview')">
+
+          <span>▦</span> Overview
+
+        </button>
+
+        <button type="button"
+
+                [class.active]="activeSection === 'bookings'"
+
+                (click)="setActiveSection('bookings')">
+
+          <span>▤</span> Booking Management
+
+          <span class="nav-count">{{ totalBookings }}</span>
+
+        </button>
+
+        <button type="button"
+
+                [class.active]="activeSection === 'payments'"
+
+                (click)="setActiveSection('payments')">
+
+          <span>₹</span> Payment Overview
+
+        </button>
+
+        <button type="button"
+
+                [class.active]="activeSection === 'transactions'"
+
+                (click)="setActiveSection('transactions')">
+
+          <span>↔</span> Payment Transactions
+
+        </button>
+
+        <button type="button"
+
+                [class.active]="activeSection === 'customers'"
+
+                (click)="setActiveSection('customers')">
+
+          <span>♙</span> Customer Accounts
+
+          <span class="nav-count">{{ customers.length }}</span>
+
+        </button>
+
+      <button
+  type="button"
+  [class.active]="activeSection === 'services'"
+  (click)="setActiveSection('services')">
+  <span>⚙</span> Service Management
+  <span class="nav-count">{{ serviceCategories.length }}</span>
+</button>
+
+<button
+  type="button"
+  [class.active]="false"
+  (click)="openLeadsWorkspace.emit()">
+  <span>♙</span> Lead Management
+  <span class="nav-count">{{ totalLeads }}</span>
+</button>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <span class="admin-secure"><span class="online-dot"></span> Admin access</span>
+
+        <small>DialTruck Management</small>
+
+      </div>
+
+      <button
+
+  type="button"
+
+  class="sidebar-logout"
+
+  (click)="logout()">
+
+  <span>↪</span>
+
+  <span>Logout</span>
+
+</button>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="admin-main">
+
+      <header class="admin-topbar">
+
+        <div>
+
+          <span class="admin-eyebrow">DIALTRUCK MANAGEMENT</span>
+
+          <h1 id="admin-title">
+
+            <ng-container [ngSwitch]="activeSection">
+
+              <span *ngSwitchCase="'overview'">Dashboard Overview</span>
+
+              <span *ngSwitchCase="'bookings'">Booking Management</span>
+
+              <span *ngSwitchCase="'payments'">Payments &amp; Revenue</span>
+
+              <span *ngSwitchCase="'transactions'">Payment Transactions</span>
+
+              <span *ngSwitchCase="'customers'">Customer Accounts</span>
+
+            <span *ngSwitchCase="'services'">Service Management</span>
+          <span *ngSwitchCase="'leads'">Lead Management</span>
+
+            </ng-container>
+
+          </h1>
+
+          <p>Manage your services, bookings and customers.</p>
+
+        </div>
+
+        <div class="topbar-actions">
+
+          <button type="button" class="refresh-button"
+
+                  *ngIf="activeSection === 'overview' || activeSection === 'bookings'"
+
+                  (click)="loadBookings()" [disabled]="loading">
+
+            {{ loading ? 'Refreshing...' : '↻ Refresh bookings' }}
+
+          </button>
+
+          <button type="button" class="refresh-button"
+
+                  *ngIf="activeSection === 'payments' || activeSection === 'transactions'"
+
+                  (click)="loadPayments()" [disabled]="paymentsLoading">
+
+            {{ paymentsLoading ? 'Loading...' : '↻ Refresh payments' }}
+
+          </button>
+
+          <button type="button" class="refresh-button"
+
+                  *ngIf="activeSection === 'customers'"
+
+                  (click)="loadCustomers()" [disabled]="customersLoading">
+
+            {{ customersLoading ? 'Loading...' : '↻ Refresh customers' }}
+
+          </button>
+
+          <button
+
+          type="button"
+
+          class="refresh-button"
+
+          *ngIf="activeSection === 'services'"
+
+          (click)="loadServiceCategories()"
+
+          [disabled]="servicesLoading">
+
+          {{ servicesLoading ? 'Loading...' : '↻ Refresh services' }}
+
+        </button>
+
+        <button type="button" class="refresh-button"
+                *ngIf="activeSection === 'leads'"
+                (click)="loadLeads()" [disabled]="leadsLoading">
+          {{ leadsLoading ? 'Loading...' : '↻ Refresh leads' }}
+        </button>
+
+        <button type="button" class="close-button"
+
+                  (click)="close()" aria-label="Close dashboard">×</button>
+
+        </div>
+
+      </header>
+
+      <!-- OVERVIEW -->
+
+      <section *ngIf="activeSection === 'overview'" class="dashboard-section">
+
+        <div class="welcome-panel">
+
+          <div>
+
+            <span class="admin-eyebrow">YOUR WORKSPACE</span>
+
+            <h2>Welcome to DialTruck Admin</h2>
+
+            <p>Monitor service requests, payment performance and customer accounts.</p>
+
+          </div>
+
+          <div class="welcome-icon">D</div>
+
+        </div>
+
+        <div *ngIf="errorMessage" class="admin-alert error-alert" role="alert">
+
+          {{ errorMessage }}
+
+        </div>
+
+        <div *ngIf="paymentsError" class="admin-alert error-alert" role="alert">
+
+          {{ paymentsError }}
+
+        </div>
+
+        <h2 class="section-title">Booking summary</h2>
+
+        <div class="stats-grid">
+
+          <article class="stat-card">
+
+            <span>Total bookings</span>
+
+            <strong>{{ totalBookings }}</strong>
+
+          </article>
+
+          <article class="stat-card pending-stat">
+
+            <span>Pending</span>
+
+            <strong>{{ pendingBookings }}</strong>
+
+          </article>
+
+          <article class="stat-card approved-stat">
+
+            <span>Approved</span>
+
+            <strong>{{ approvedBookings }}</strong>
+
+          </article>
+
+          <article class="stat-card rejected-stat">
+
+            <span>Rejected</span>
+
+            <strong>{{ rejectedBookings }}</strong>
+
+          </article>
+
+        </div>
+
+        <div class="overview-actions">
+
+          <button type="button" class="overview-action-card"
+
+                  (click)="setActiveSection('bookings')">
+
+            <span class="action-icon">▤</span>
+
+            <span><strong>Manage bookings</strong><small>Review requests and quotations</small></span>
+
+            <span class="action-arrow">→</span>
+
+          </button>
+
+          <button type="button" class="overview-action-card"
+
+                  (click)="setActiveSection('payments')">
+
+            <span class="action-icon">₹</span>
+
+            <span><strong>View revenue</strong><small>Track successful payments</small></span>
+
+            <span class="action-arrow">→</span>
+
+          </button>
+
+          <button type="button" class="overview-action-card"
+
+                  (click)="setActiveSection('customers')">
+
+            <span class="action-icon">♙</span>
+
+            <span><strong>Manage customers</strong><small>Review customer accounts</small></span>
+
+            <span class="action-arrow">→</span>
+
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- BOOKING MANAGEMENT -->
+
+      <section *ngIf="activeSection === 'bookings'" class="dashboard-section">
+
+        <div *ngIf="errorMessage" class="admin-alert error-alert" role="alert">
+
+          {{ errorMessage }}
+
+        </div>
+
+        <div *ngIf="successMessage" class="admin-alert success-alert" role="status">
+
+          {{ successMessage }}
+
+        </div>
+
+        <div class="filter-row">
+
+          <input type="search" aria-label="Search bookings"
+
+                 placeholder="Search service, address or customer ID..."
+
+                 [(ngModel)]="searchText">
+
+          <select aria-label="Filter by status" [(ngModel)]="statusFilter">
+
+            <option value="All">All statuses</option>
+
+            <option value="Pending">Pending</option>
+
+            <option value="Approved">Approved</option>
+
+            <option value="Rejected">Rejected</option>
+
+            <option value="Cancelled">Cancelled</option>
+
+            <option value="Completed">Completed</option>
+
+            <option value="Paid">Paid</option>
+
+          </select>
+
+        </div>
+
+        <div *ngIf="loading && bookings.length === 0" class="empty-state">
+
+          Loading bookings...
+
+        </div>
+
+        <div *ngIf="!loading && bookings.length === 0 && !errorMessage"
+
+             class="empty-state">
+
+          No bookings have been submitted yet.
+
+        </div>
+
+        <div class="booking-list" *ngIf="bookings.length > 0">
+
+          <article class="admin-booking-card"
+
+                   *ngFor="let booking of filteredBookings">
+
+            <div class="booking-card-heading">
+
+              <div>
+
+                <span class="booking-reference">{{ booking.id }}</span>
+
+                <h2>{{ booking.serviceName }}</h2>
+
+                <p>{{ booking.propertyType }} · {{ booking.area }}</p>
+
+              </div>
+
+              <span class="status-pill"
+
+                    [ngClass]="'status-' + booking.status.toLowerCase()">
+
+                {{ booking.status }}
+
+              </span>
+
+            </div>
+
+            <div class="booking-details">
+
+              <p><strong>Address:</strong> {{ booking.address }}</p>
+
+              <p *ngIf="booking.postalCode"><strong>PIN code:</strong> {{ booking.postalCode }}</p>
+
+              <p *ngIf="booking.preferredDate">
+
+                <strong>Preferred date:</strong> {{ booking.preferredDate | date:'mediumDate' }}
+
+              </p>
+
+              <p *ngIf="booking.description"><strong>Details:</strong> {{ booking.description }}</p>
+
+              <p><strong>Customer ID:</strong> {{ booking.customerId }}</p>
+
+              <p><strong>Created:</strong> {{ booking.createdAt | date:'medium' }}</p>
+
+            </div>
+
+            <div class="quotation-row">
+
+              <label [for]="'quote-' + booking.id">Quotation (₹)</label>
+
+              <input [id]="'quote-' + booking.id"
+
+                     [name]="'quote-' + booking.id"
+
+                     type="number" min="0.01" max="999999999.99" step="0.01"
+
+                     [(ngModel)]="booking.quotedAmount"
+
+                     [disabled]="['Cancelled','Rejected','Completed','Paid'].includes(booking.status)">
+
+            </div>
+
+            <div class="booking-actions">
+
+              <button type="button" class="approve-button"
+
+                      (click)="approveBooking(booking)"
+
+                      [disabled]="savingBookingId !== null
+
+                        || ['Cancelled','Rejected','Completed','Paid'].includes(booking.status)">
+
+                {{ savingBookingId === booking.id ? 'Saving...' : 'Approve & save quote' }}
+
+              </button>
+
+              <button type="button" class="reject-button"
+
+                      (click)="rejectBooking(booking)"
+
+                      [disabled]="savingBookingId !== null
+
+                        || ['Cancelled','Rejected','Completed','Paid'].includes(booking.status)">
+
+                Reject booking
+
+              </button>
+
+            </div>
+
+          </article>
+
+          <p *ngIf="filteredBookings.length === 0" class="empty-state">
+
+            No bookings match your search or status filter.
+
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- PAYMENT OVERVIEW -->
+
+      <section *ngIf="activeSection === 'payments'" class="dashboard-section">
+
+        <div *ngIf="paymentsError" class="admin-alert error-alert" role="alert">
+
+          {{ paymentsError }}
+
+        </div>
+
+        <div class="welcome-panel compact-welcome">
+
+          <div>
+
+            <span class="admin-eyebrow">PAYMENT OVERVIEW</span>
+
+            <h2>Payments &amp; Revenue</h2>
+
+            <p>Track transaction status and total successful payment revenue.</p>
+
+          </div>
+
+          <div class="welcome-icon">₹</div>
+
+        </div>
+
+        <div class="stats-grid payment-stats-grid">
+
+          <article class="stat-card">
+
+            <span>Total transactions</span>
+
+            <strong>{{ paymentSummary?.totalTransactions ?? 0 }}</strong>
+
+          </article>
+
+          <article class="stat-card approved-stat">
+
+            <span>Paid transactions</span>
+
+            <strong>{{ paidPaymentsCount }}</strong>
+
+          </article>
+
+          <article class="stat-card pending-stat">
+
+            <span>Pending payments</span>
+
+            <strong>{{ pendingPaymentsCount }}</strong>
+
+          </article>
+
+          <article class="stat-card rejected-stat">
+
+            <span>Failed payments</span>
+
+            <strong>{{ failedPaymentsCount }}</strong>
+
+          </article>
+
+          <article class="stat-card revenue-stat">
+
+            <span>Total revenue</span>
+
+            <strong>{{ totalRevenue | currency:'INR':'symbol':'1.2-2' }}</strong>
+
+          </article>
+
+        </div>
+
+        <button type="button" class="primary-inline-button"
+
+                (click)="setActiveSection('transactions')">
+
+          View payment transactions →
+
+        </button>
+
+      </section>
+
+      <!-- PAYMENT TRANSACTIONS -->
+
+      <section *ngIf="activeSection === 'transactions'" class="dashboard-section">
+
+        <div *ngIf="paymentsError" class="admin-alert error-alert" role="alert">
+
+          {{ paymentsError }}
+
+        </div>
+
+        <div class="section-intro">
+
+          <div>
+
+            <span class="admin-eyebrow">PAYMENT HISTORY</span>
+
+            <h2 class="section-title">All transactions</h2>
+
+            <p>Review payment details and Razorpay references.</p>
+
+          </div>
+
+          <button type="button" class="refresh-button"
+
+                  (click)="togglePaymentHistory()">
+
+            {{ paymentHistoryVisible ? 'Hide transactions' : 'Show transactions' }}
+
+          </button>
+
+        </div>
+
+        <p *ngIf="paymentsLoading" class="empty-state" role="status">
+
+          Loading payment transactions...
+
+        </p>
+
+        <p *ngIf="!paymentsLoading && !paymentsError && payments.length === 0"
+
+           class="empty-state">
+
+          No payment transactions found.
+
+        </p>
+
+        <div class="booking-list" *ngIf="paymentHistoryVisible && payments.length > 0">
+
+          <article class="admin-booking-card" *ngFor="let payment of payments">
+
+            <div class="booking-card-heading">
+
+              <div>
+
+                <h2>{{ payment.bookingService }}</h2>
+
+                <p>{{ payment.customerName }} · {{ payment.customerEmail }}</p>
+
+              </div>
+
+              <span class="status-pill"
+
+                    [ngClass]="'status-' + payment.status.toLowerCase()">
+
+                {{ payment.status }}
+
+              </span>
+
+            </div>
+
+            <div class="booking-details">
+
+              <p><strong>Address:</strong> {{ payment.bookingAddress }}</p>
+
+              <p><strong>Area:</strong> {{ payment.bookingArea }}</p>
+
+              <p><strong>Amount:</strong> {{ payment.amount | currency:'INR':'symbol':'1.2-2' }}</p>
+
+              <p><strong>Currency:</strong> {{ payment.currency }}</p>
+
+              <p><strong>Order ID:</strong> {{ payment.razorpayOrderId }}</p>
+
+              <p *ngIf="payment.razorpayPaymentId">
+
+                <strong>Razorpay payment ID:</strong> {{ payment.razorpayPaymentId }}
+
+              </p>
+
+              <p><strong>Transaction created:</strong> {{ payment.createdAt | date:'medium' }}</p>
+
+              <p *ngIf="payment.paidAt"><strong>Paid on:</strong> {{ payment.paidAt | date:'medium' }}</p>
+
+              <p><strong>Booking reference:</strong> {{ payment.bookingId }}</p>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+            <!-- SERVICE MANAGEMENT -->
+
+      <section
+
+        *ngIf="activeSection === 'services'"
+
+        class="dashboard-section service-management">
+
+        <div *ngIf="serviceErrorMessage" class="admin-alert error-alert" role="alert">
+
+          {{ serviceErrorMessage }}
+
+        </div>
+
+        <div *ngIf="serviceSuccessMessage" class="admin-alert success-alert" role="status">
+
+          {{ serviceSuccessMessage }}
+
+        </div>
+
+        <div class="section-intro">
+
+          <div>
+
+            <span class="admin-eyebrow">SERVICE CATALOGUE</span>
+
+            <h2 class="section-title">Manage Services</h2>
+
+            <p>Create and maintain the services customers can book.</p>
+
+          </div>
+
+        </div>
+
+        <!-- CREATE / EDIT FORM -->
+
+        <div class="service-form-card">
+
+          <h3>{{ editingServiceId ? 'Edit Service' : 'Add New Service' }}</h3>
+
+          <form (ngSubmit)="saveServiceCategory()">
+
+            <div class="service-form-grid">
+
+              <div class="service-field">
+
+                <label for="service-name">Service name</label>
+
+                <input
+
+                  id="service-name"
+
+                  name="serviceName"
+
+                  type="text"
+
+                  [(ngModel)]="serviceForm.name"
+
+                  minlength="2"
+
+                  maxlength="120"
+
+                  required
+
+                  placeholder="e.g. Apartment Drain Cleaning">
+
+              </div>
+
+              <div class="service-field">
+
+                <label for="service-description">Description</label>
+
+                <textarea
+
+                  id="service-description"
+
+                  name="serviceDescription"
+
+                  [(ngModel)]="serviceForm.description"
+
+                  minlength="3"
+
+                  maxlength="600"
+
+                  rows="3"
+
+                  required
+
+                  placeholder="Describe what this service includes"></textarea>
+
+              </div>
+
+            </div>
+
+            <label class="service-checkbox">
+
+              <input
+
+                type="checkbox"
+
+                name="serviceActive"
+
+                [(ngModel)]="serviceForm.isActive">
+
+              Make this service available to customers
+
+            </label>
+
+            <div class="service-form-actions">
+
+              <button type="submit" class="approve-button" [disabled]="serviceSaving">
+
+                {{ serviceSaving ? 'Saving...' : editingServiceId ? 'Save Changes' : 'Create Service' }}
+
+              </button>
+
+              <button
+
+                *ngIf="editingServiceId"
+
+                type="button"
+
+                class="reject-button"
+
+                [disabled]="serviceSaving"
+
+                (click)="resetServiceForm()">
+
+                Cancel Edit
+
+              </button>
+
+            </div>
+
+          </form>
+
+        </div>
+
+        <!-- SERVICE SUMMARY -->
+
+        <div class="customer-stats-grid">
+
+          <article class="customer-stat-card">
+
+            <span>Total services</span>
+
+            <strong>{{ serviceCategories.length }}</strong>
+
+          </article>
+
+          <article class="customer-stat-card">
+
+            <span>Active services</span>
+
+            <strong>{{ activeServiceCount }}</strong>
+
+          </article>
+
+          <article class="customer-stat-card">
+
+            <span>Inactive services</span>
+
+            <strong>{{ inactiveServiceCount }}</strong>
+
+          </article>
+
+        </div>
+
+        <p *ngIf="servicesLoading" class="empty-state" role="status">
+
+          Loading services...
+
+        </p>
+
+        <p
+
+          *ngIf="!servicesLoading && serviceCategories.length === 0 && !serviceErrorMessage"
+
+          class="empty-state">
+
+          No services found. Create your first service above.
+
+        </p>
+
+        <!-- SERVICE LIST -->
+
+        <div class="service-list" *ngIf="serviceCategories.length > 0">
+
+          <article class="service-card" *ngFor="let service of serviceCategories">
+
+            <div class="service-card-info">
+
+              <div class="service-card-title">
+
+                <h3>{{ service.name }}</h3>
+
+                <span
+
+                  class="customer-status"
+
+                  [ngClass]="service.isActive ? 'customer-active' : 'customer-inactive'">
+
+                  {{ service.isActive ? 'Active' : 'Inactive' }}
+
+                </span>
+
+              </div>
+
+              <p>{{ service.description }}</p>
+
+              <small>Slug: {{ service.slug }}</small>
+
+              <small>Created: {{ service.createdAt | date:'mediumDate' }}</small>
+
+            </div>
+
+            <div class="service-card-actions">
+
+              <button
+
+                type="button"
+
+                class="refresh-button"
+
+                [disabled]="serviceActionId !== null || serviceSaving"
+
+                (click)="editServiceCategory(service)">
+
+                Edit
+
+              </button>
+
+              <button
+
+                type="button"
+
+                [class.activate-customer]="!service.isActive"
+
+                [class.deactivate-customer]="service.isActive"
+
+                [disabled]="serviceActionId !== null || serviceSaving"
+
+                (click)="toggleServiceCategoryStatus(service)">
+
+                {{ serviceActionId === service.id ? 'Saving...' : service.isActive ? 'Deactivate' : 'Activate' }}
+
+              </button>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- LEAD MANAGEMENT -->
+      <section
+        *ngIf="activeSection === 'leads'"
+        class="dashboard-section lead-management">
+
+        <div *ngIf="leadErrorMessage" class="admin-alert error-alert" role="alert">
+          {{ leadErrorMessage }}
+        </div>
+
+        <div *ngIf="leadSuccessMessage" class="admin-alert success-alert" role="status">
+          {{ leadSuccessMessage }}
+        </div>
+
+        <div class="section-intro">
+          <div>
+            <span class="admin-eyebrow">SALES CRM</span>
+            <h2 class="section-title">Lead Management</h2>
+            <p>Manage apartment associations, builders and commercial prospects.</p>
+          </div>
+        </div>
+
+        <div class="customer-stats-grid">
+          <article class="customer-stat-card">
+            <span>Total leads</span>
+            <strong>{{ totalLeads }}</strong>
+          </article>
+          <article class="customer-stat-card">
+            <span>New leads</span>
+            <strong>{{ newLeadsCount }}</strong>
+          </article>
+          <article class="customer-stat-card">
+            <span>Follow-ups due</span>
+            <strong>{{ followUpLeadsCount }}</strong>
+          </article>
+        </div>
+
+        <!-- CREATE / EDIT FORM -->
+        <div class="service-form-card">
+          <h3>{{ editingLeadId ? 'Edit Lead' : 'Add New Lead' }}</h3>
+
+          <form #leadNgForm="ngForm" (ngSubmit)="saveLead()">
+            <div class="lead-form-grid">
+
+              <div class="service-field">
+                <label for="lead-company">Company / property name *</label>
+                <input id="lead-company" name="companyName"
+                  [(ngModel)]="leadForm.companyName"
+                  maxlength="180" required minlength="2">
+              </div>
+
+              <div class="service-field">
+                <label for="lead-contact">Contact person</label>
+                <input id="lead-contact" name="contactPerson"
+                  [(ngModel)]="leadForm.contactPerson" maxlength="120">
+              </div>
+
+              <div class="service-field">
+                <label for="lead-phone">Phone</label>
+                <input id="lead-phone" name="phoneNumber"
+                  [(ngModel)]="leadForm.phoneNumber"
+                  maxlength="40" type="tel">
+              </div>
+
+              <div class="service-field">
+                <label for="lead-email">Email</label>
+                <input id="lead-email" name="email"
+                  [(ngModel)]="leadForm.email"
+                  maxlength="180" type="email">
+              </div>
+
+              <div class="service-field">
+                <label for="lead-type">Lead type *</label>
+                <select id="lead-type" name="leadType"
+                  [(ngModel)]="leadForm.leadType" required>
+                  <option *ngFor="let type of leadTypes" [value]="type">
+                    {{ type }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="service-field">
+                <label for="lead-city">City *</label>
+                <input id="lead-city" name="city"
+                  [(ngModel)]="leadForm.city"
+                  maxlength="120" required>
+              </div>
+
+              <div class="service-field">
+                <label for="lead-area">Area / locality</label>
+                <input id="lead-area" name="area"
+                  [(ngModel)]="leadForm.area" maxlength="120">
+              </div>
+
+              <div class="service-field">
+                <label for="lead-postal">Postal code</label>
+                <input id="lead-postal" name="postalCode"
+                  [(ngModel)]="leadForm.postalCode" maxlength="12">
+              </div>
+
+              <div class="service-field">
+                <label for="lead-address">Address</label>
+                <input id="lead-address" name="address"
+                  [(ngModel)]="leadForm.address" maxlength="250">
+              </div>
+
+              <div class="service-field">
+                <label for="lead-source">Source</label>
+                <input id="lead-source" name="source"
+                  [(ngModel)]="leadForm.source" maxlength="60">
+              </div>
+
+              <div class="service-field">
+                <label for="lead-status">Status</label>
+                <select id="lead-status" name="status"
+                  [(ngModel)]="leadForm.status" required>
+                  <option *ngFor="let status of leadStatuses" [value]="status">
+                    {{ status }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="service-field">
+                <label for="lead-priority">Priority</label>
+                <select id="lead-priority" name="priority"
+                  [(ngModel)]="leadForm.priority" required>
+                  <option *ngFor="let priority of leadPriorities" [value]="priority">
+                    {{ priority }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="service-field">
+                <label for="lead-followup">Next follow-up</label>
+                <input id="lead-followup" name="nextFollowUpAt"
+                  [(ngModel)]="leadForm.nextFollowUpAt"
+                  type="datetime-local">
+              </div>
+
+              <div class="service-field lead-notes-field">
+                <label for="lead-notes">Notes</label>
+                <textarea id="lead-notes" name="notes"
+                  [(ngModel)]="leadForm.notes"
+                  maxlength="2000" rows="3"></textarea>
+              </div>
+
+            </div>
+
+            <div class="service-form-actions">
+              <button type="submit" class="approve-button"
+                [disabled]="leadSaving || leadNgForm.invalid">
+                {{ leadSaving ? 'Saving...' : editingLeadId ? 'Save Changes' : 'Create Lead' }}
+              </button>
+
+              <button type="button" class="reject-button"
+                *ngIf="editingLeadId"
+                [disabled]="leadSaving"
+                (click)="resetLeadForm()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- SEARCH AND FILTERS -->
+        <div class="lead-filters">
+          <input type="search" [(ngModel)]="leadSearchText"
+            placeholder="Search company, contact, phone or email"
+            aria-label="Search leads">
+
+          <input type="text" [(ngModel)]="leadCityFilter"
+            placeholder="Filter by city" aria-label="Filter by city">
+
+          <select [(ngModel)]="leadTypeFilter" aria-label="Filter by lead type">
+            <option value="All">All types</option>
+            <option *ngFor="let type of leadTypes" [value]="type">{{ type }}</option>
+          </select>
+
+          <select [(ngModel)]="leadStatusFilter" aria-label="Filter by status">
+            <option value="All">All statuses</option>
+            <option *ngFor="let status of leadStatuses" [value]="status">{{ status }}</option>
+          </select>
+
+          <button type="button" class="primary-inline-button"
+            (click)="loadLeads()" [disabled]="leadsLoading">
+            Apply Filters
+          </button>
+        </div>
+
+        <p *ngIf="leadsLoading" class="empty-state" role="status">
+          Loading leads...
+        </p>
+
+        <p *ngIf="!leadsLoading && leads.length === 0 && !leadErrorMessage"
+          class="empty-state">
+          No leads found. Add your first lead above.
+        </p>
+
+        <!-- LEAD LIST -->
+        <div class="lead-list" *ngIf="leads.length > 0">
+          <article class="lead-card" *ngFor="let lead of leads">
+            <div class="lead-card-main">
+              <div class="service-card-title">
+                <h3>{{ lead.companyName }}</h3>
+                <span class="customer-status"
+                  [ngClass]="{
+                    'customer-active': lead.status === 'Won',
+                    'customer-inactive': lead.status === 'Lost' || lead.status === 'Do Not Contact'
+                  }">
+                  {{ lead.status }}
+                </span>
+              </div>
+
+              <p><strong>Type:</strong> {{ lead.leadType }} · <strong>City:</strong> {{ lead.city }}</p>
+              <p *ngIf="lead.contactPerson"><strong>Contact:</strong> {{ lead.contactPerson }}</p>
+              <p *ngIf="lead.phoneNumber"><strong>Phone:</strong> {{ lead.phoneNumber }}</p>
+              <p *ngIf="lead.email"><strong>Email:</strong> {{ lead.email }}</p>
+              <p *ngIf="lead.address">{{ lead.address }}<span *ngIf="lead.area">, {{ lead.area }}</span></p>
+              <p *ngIf="lead.postalCode"><strong>Postal code:</strong> {{ lead.postalCode }}</p>
+              <p *ngIf="lead.source"><strong>Source:</strong> {{ lead.source }}</p>
+              <p><strong>Priority:</strong> {{ lead.priority }}</p>
+              <p *ngIf="lead.nextFollowUpAt">
+                <strong>Follow-up:</strong> {{ lead.nextFollowUpAt | date:'medium' }}
+              </p>
+              <p *ngIf="lead.notes">{{ lead.notes }}</p>
+            </div>
+
+            <div class="lead-card-actions">
+              <button type="button" class="refresh-button"
+                (click)="editLead(lead)">Edit</button>
+
+              <label class="lead-status-label">
+                Update status
+                <select [ngModel]="lead.status"
+                  [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="updateLeadStatus(lead, $event)"
+                  [disabled]="leadActionId === lead.id">
+                  <option *ngFor="let status of leadStatuses" [value]="status">
+                    {{ status }}
+                  </option>
+                </select>
+              </label>
+            </div>
+          </article>
+        </div>
+      </section>
+
+<!-- CUSTOMER ACCOUNTS -->
+
+<section
+
+  *ngIf="activeSection === 'customers'"
+
+  class="dashboard-section customer-management">
+
+  <div
+
+    *ngIf="customerErrorMessage"
+
+    class="admin-alert error-alert"
+
+    role="alert">
+
+    {{ customerErrorMessage }}
+
+  </div>
+
+  <div
+
+    *ngIf="customerSuccessMessage"
+
+    class="admin-alert success-alert"
+
+    role="status">
+
+    {{ customerSuccessMessage }}
+
+  </div>
+
+  <!-- SECTION HEADER -->
+
+  <div class="section-intro">
+
+    <div>
+
+      <span class="admin-eyebrow">CUSTOMER ACCOUNTS</span>
+
+      <h2 class="section-title">Customer Management</h2>
+
+      <p>View registered customers and manage account access.</p>
+
+    </div>
+
+    <button
+
+      type="button"
+
+      class="refresh-button"
+
+      (click)="loadCustomers()"
+
+      [disabled]="customersLoading">
+
+      {{ customersLoading ? 'Loading...' : '↻ Refresh customers' }}
+
+    </button>
+
+  </div>
+
+  <!-- LOADING -->
+
+  <p
+
+    *ngIf="customersLoading"
+
+    class="empty-state"
+
+    role="status">
+
+    Loading customer accounts...
+
+  </p>
+
+  <!-- CUSTOMER SUMMARY -->
+
+  <div class="customer-stats-grid">
+
+    <article class="customer-stat-card">
+
+      <span>Total customers</span>
+
+      <strong>{{ totalCustomers }}</strong>
+
+    </article>
+
+    <article class="customer-stat-card">
+
+      <span>Active accounts</span>
+
+      <strong>{{ activeCustomers }}</strong>
+
+    </article>
+
+    <article class="customer-stat-card">
+
+      <span>Inactive accounts</span>
+
+      <strong>{{ inactiveCustomers }}</strong>
+
+    </article>
+
+  </div>
+
+  <!-- CUSTOMER SEARCH -->
+
+  <div class="customer-search-row">
+
+    <input
+
+      type="search"
+
+      [(ngModel)]="customerSearchText"
+
+      placeholder="Search by customer name, email or phone..."
+
+      aria-label="Search customers">
+
+    <span>
+
+      {{ filteredCustomers.length }} customer(s)
+
+    </span>
+
+  </div>
+
+  <!-- NO CUSTOMERS -->
+
+  <p
+
+    *ngIf="!customersLoading && customers.length === 0 && !customerErrorMessage"
+
+    class="empty-state">
+
+    No customer accounts found.
+
+  </p>
+
+  <!-- CUSTOMER LIST -->
+
+  <div
+
+    class="customer-list"
+
+    *ngIf="filteredCustomers.length > 0">
+
+    <article
+
+      class="customer-card"
+
+      *ngFor="let customer of filteredCustomers">
+
+      <div class="customer-info">
+
+        <h3>{{ customer.fullName }}</h3>
+
+        <p>{{ customer.email || 'No email available' }}</p>
+
+        <p>{{ customer.phoneNumber || 'No phone number available' }}</p>
+
+        <small>Customer ID: {{ customer.id }}</small>
+
+        <small>
+
+          Registered: {{ customer.createdAt | date:'mediumDate' }}
+
+        </small>
+
+      </div>
+
+      <div class="customer-actions">
+
+        <span
+
+          class="customer-status"
+
+          [ngClass]="customer.isActive ? 'customer-active' : 'customer-inactive'">
+
+          {{ customer.isActive ? 'Active' : 'Inactive' }}
+
+        </span>
+
+        <button
+
+          type="button"
+
+          [class.activate-customer]="!customer.isActive"
+
+          [class.deactivate-customer]="customer.isActive"
+
+          (click)="toggleCustomerStatus(customer)"
+
+          [disabled]="customerActionId !== null">
+
+          {{
+
+            customerActionId === customer.id
+
+              ? 'Saving...'
+
+              : customer.isActive ? 'Deactivate' : 'Activate'
+
+          }}
+
+        </button>
+
+      </div>
+
+    </article>
+
+  </div>
+
+  <!-- SEARCH EMPTY STATE -->
+
+  <p
+
+    *ngIf="!customersLoading && filteredCustomers.length === 0 && customers.length > 0"
+
+    class="empty-state">
+
+    No customers match your search.
+
+  </p>
+
+</section>
+
+    </main>
+
+  </section>
+
+</div>

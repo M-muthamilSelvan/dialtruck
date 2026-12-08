@@ -1,0 +1,166 @@
+
+<div class="auth-launcher">
+  <ng-container *ngIf="auth.isLoggedIn(); else guestActions">
+    <span class="welcome">Hi, {{ auth.getCurrentUser()?.fullName }}</span>
+    <button type="button" class="account-button" (click)="logout()">
+      Log out
+    </button>
+  </ng-container>
+
+  <ng-template #guestActions>
+    <button type="button" class="login-button" (click)="openLogin()">
+      Log in
+    </button>
+    <button type="button" class="signup-button" (click)="openRegister()">
+      Sign up
+    </button>
+  </ng-template>
+</div>
+
+<div
+  class="auth-backdrop"
+  *ngIf="open"
+  (click)="close()"
+>
+  <section
+    class="auth-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="auth-title"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      type="button"
+      class="close-button"
+      aria-label="Close authentication"
+      (click)="close()"
+    >×</button>
+
+    <div class="auth-brand">
+      <span class="brand-mark">D↗</span>
+      <span>dialtruck<span class="brand-period">.</span></span>
+    </div>
+
+    <p class="eyebrow">YOUR DIALTRUCK ACCOUNT</p>
+
+    <h2 id="auth-title">
+      {{ mode === 'login' ? 'Welcome back.' : 'Create your account.' }}
+    </h2>
+
+    <p class="description">
+      {{
+        mode === 'login'
+          ? 'Log in to continue with your service bookings.'
+          : 'Register to get started with DialTruck.'
+      }}
+    </p>
+
+    <div class="mode-switch">
+      <button
+        type="button"
+        [class.active]="mode === 'login'"
+        (click)="switchMode('login')"
+      >Log in</button>
+
+      <button
+        type="button"
+        [class.active]="mode === 'register'"
+        (click)="switchMode('register')"
+      >Sign up</button>
+    </div>
+
+    <div class="notice error" *ngIf="errorMessage" role="alert">
+      {{ errorMessage }}
+    </div>
+
+    <div class="notice success" *ngIf="successMessage" role="status">
+      {{ successMessage }}
+    </div>
+
+    <form #authForm="ngForm" (ngSubmit)="submit()">
+      <ng-container *ngIf="mode === 'register'">
+        <label for="auth-name">Full name</label>
+        <input
+          id="auth-name"
+          name="fullName"
+          [(ngModel)]="fullName"
+          required
+          minlength="2"
+          maxlength="150"
+          autocomplete="name"
+          placeholder="Enter your full name"
+        />
+
+        <label for="auth-phone">Mobile number</label>
+        <input
+          id="auth-phone"
+          name="phoneNumber"
+          [(ngModel)]="phoneNumber"
+          required
+          pattern="[6-9][0-9]{9}"
+          maxlength="10"
+          inputmode="numeric"
+          autocomplete="tel-national"
+          placeholder="10-digit mobile number"
+        />
+      </ng-container>
+
+      <label for="auth-email">Email address</label>
+      <input
+        id="auth-email"
+        name="email"
+        [(ngModel)]="email"
+        type="email"
+        required
+        email
+        maxlength="254"
+        autocomplete="email"
+        placeholder="you@example.com"
+      />
+
+      <label for="auth-password">Password</label>
+      <div class="password-field">
+        <input
+          id="auth-password"
+          name="password"
+          [(ngModel)]="password"
+          [type]="showPassword ? 'text' : 'password'"
+          required
+          [minlength]="mode === 'register' ? 8 : 1"
+          [maxlength]="128"
+          [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
+          placeholder="Enter your password"
+        />
+        <button
+          type="button"
+          class="password-toggle"
+          (click)="showPassword = !showPassword"
+        >{{ showPassword ? 'Hide' : 'Show' }}</button>
+      </div>
+
+      <p class="password-hint" *ngIf="mode === 'register'">
+        Use at least 8 characters, including uppercase, lowercase,
+        a number and a special character.
+      </p>
+
+      <button
+        type="submit"
+        class="submit-button"
+        [disabled]="!authForm.valid || loading"
+      >
+        {{
+          loading
+            ? 'Please wait...'
+            : mode === 'login'
+              ? 'Log in to DialTruck'
+              : 'Create account'
+        }}
+        <span *ngIf="!loading">↗</span>
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      By continuing, you agree to use DialTruck responsibly.
+    </p>
+  </section>
+</div>

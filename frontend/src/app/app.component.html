@@ -1,0 +1,1424 @@
+ <ng-container *ngIf="!auth.isLoggedIn()">
+
+<div class="announcement">
+
+    <span class="live-dot"></span>
+
+    Available for service
+
+    <span class="announcement-divider">·</span>
+
+    Coimbatore, Tamil Nadu
+
+    <a href="tel:+917448680842">Call +91 74486 80842 ↗</a>
+
+</div>
+
+
+
+<header class="site-header">
+
+    <a class="brand" href="#home" aria-label="DialTruck home">
+
+        <span class="brand-mark">D<span>↗</span></span>
+
+        <span class="brand-name">
+
+            dialtruck<span class="brand-period">.</span>
+
+            <small>LOCAL SERVICE. DONE RIGHT.</small>
+
+        </span>
+
+    </a>
+
+
+
+    <button class="menu-toggle" type="button" (click)="mobileMenuOpen = !mobileMenuOpen"
+
+        aria-label="Toggle menu">☰</button>
+
+
+
+    <nav [class.open]="mobileMenuOpen">
+
+        <a (click)="scrollTo('services')">Services</a>
+
+        <a (click)="scrollTo('how-it-works')">How it works</a>
+
+        <a (click)="scrollTo('coverage')">Areas covered</a>
+
+        <a (click)="scrollTo('faq')">FAQs</a>
+
+        <button class="nav-book" type="button" (click)="openBooking()">
+
+            Book a truck <span>↗</span>
+
+        </button>
+
+        <button class="text-link" type="button" (click)="openMyBookings()">
+
+            My bookings
+
+        </button>
+
+
+
+        <button
+
+    *ngIf="isAdmin()"
+
+    class="text-link"
+
+    type="button"
+
+    (click)="openAdminDashboard()">
+
+    Admin Dashboard ↗
+
+</button>
+
+    </nav>
+
+</header>
+
+
+
+<main id="home">
+
+    <section class="hero section-wrap">
+
+        <div class="hero-copy">
+
+            <div class="eyebrow">
+
+                <span class="eyebrow-line"></span>
+
+                COIMBATORE'S TRUSTED TRUCK AGENCY
+
+            </div>
+
+
+
+            <h1>Cleaning problems?<br><span>Consider it</span> handled.</h1>
+
+
+
+            <p class="hero-description">
+
+                Septic tank, wastewater and soap pit cleaning made simple.
+
+                We connect you to the right truck, at the right price —
+
+                without the runaround.
+
+            </p>
+
+
+
+            <div class="hero-actions">
+
+                <button class="button-primary" type="button" (click)="openBooking()">
+
+                    Book a truck now <span>↗</span>
+
+                </button>
+
+                <a class="button-secondary" href="https://wa.me/917448680842" target="_blank" rel="noopener">
+
+                    ◉ &nbsp; Chat on WhatsApp
+
+                </a>
+
+            </div>
+
+
+
+            <div class="trust-row">
+
+                <div class="avatar-stack">
+
+                    <span>✓</span><span>✓</span><span>✓</span>
+
+                </div>
+
+                <div>
+
+                    <strong>Reliable local operators</strong>
+
+                    <small>Transparent pricing. No surprises.</small>
+
+                </div>
+
+                <div class="trust-stars">
+
+                    <span>★★★★★</span>
+
+                    <small>Service you can trust</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="hero-visual">
+
+            <div class="hero-photo">
+
+                <img src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1200&q=85"
+
+                    alt="Heavy service truck ready for local service">
+
+                <div class="photo-shade"></div>
+
+                <div class="photo-label">
+
+                    <span class="live-dot"></span>
+
+                    <div>
+
+                        <strong>Local truck network</strong>
+
+                        <small>Service across Coimbatore</small>
+
+                    </div>
+
+                    <span class="label-arrow">↗</span>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="floating-card">
+
+                <span class="float-icon">✓</span>
+
+                <div>
+
+                    <strong>Price confirmed upfront</strong>
+
+                    <small>No hidden charges</small>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="hero-stamp">
+
+                <span>DT</span>
+
+                <small>HERE WHEN<br>YOU NEED US</small>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="proof-strip">
+
+        <div><strong>01</strong><span>Same-day service options</span></div>
+
+        <div><strong>02</strong><span>Upfront price confirmation</span></div>
+
+        <div><strong>03</strong><span>Trusted local operators</span></div>
+
+        <div><strong>04</strong><span>UPI and cash options</span></div>
+
+    </section>
+
+
+
+    <section id="services" class="section-wrap services-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <div class="eyebrow">
+
+                    <span class="eyebrow-line"></span> WHAT WE DO
+
+                </div>
+
+                <h2>One call. The right truck.<br><span>A cleaner tomorrow.</span></h2>
+
+            </div>
+
+            <p>
+
+                From home septic tanks to commercial drainage, we help you find
+
+                the right service for the job.
+
+            </p>
+
+        </div>
+
+
+
+        <div class="service-grid">
+
+            <article class="service-card" *ngFor="let item of services; let i = index">
+
+                <div class="service-card-top">
+
+                    <span class="service-icon">{{ item.icon }}</span>
+
+                    <span class="service-number">0{{ i + 1 }}</span>
+
+                </div>
+
+                <h3>{{ item.title }}</h3>
+
+                <p>{{ item.text }}</p>
+
+                <div class="tag-list">
+
+                    <span *ngFor="let tag of item.tags">{{ tag }}</span>
+
+                </div>
+
+                <button class="text-link" type="button" (click)="openBooking(item.title)">
+
+                    Book this service <span>↗</span>
+
+                </button>
+
+            </article>
+
+        </div>
+
+
+
+        <div class="service-note">
+
+            <span>✳</span>
+
+            <p>
+
+                <strong>Not sure what you need?</strong>
+
+                Tell us what's happening and our team will help you choose the right service.
+
+            </p>
+
+            <button type="button" (click)="openBooking('Help me choose')">
+
+                Help me choose ↗
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+
+    <section id="how-it-works" class="process-section">
+
+        <div class="section-wrap">
+
+            <div class="section-heading light-heading">
+
+                <div>
+
+                    <div class="eyebrow">
+
+                        <span class="eyebrow-line"></span> HOW IT WORKS
+
+                    </div>
+
+                    <h2>Simple from the<br><span>first call to done.</span></h2>
+
+                </div>
+
+                <p>
+
+                    No guesswork. No confusing process. Just a clear path to
+
+                    getting the job done.
+
+                </p>
+
+            </div>
+
+
+
+            <div class="steps-grid">
+
+                <article *ngFor="let step of steps">
+
+                    <span class="step-number">{{ step.n }}</span>
+
+                    <div class="step-line"></div>
+
+                    <h3>{{ step.title }}</h3>
+
+                    <p>{{ step.text }}</p>
+
+                </article>
+
+            </div>
+
+
+
+            <div class="process-bottom">
+
+                <span>YOUR PROPERTY. YOUR PEACE OF MIND.</span>
+
+                <button class="button-light" type="button" (click)="openBooking()">
+
+                    Get started <span>↗</span>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="why-section section-wrap">
+
+        <div class="why-visual">
+
+            <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=85"
+
+                alt="Professional cleaning service at work">
+
+            <div class="why-caption">
+
+                <span>OUR PROMISE</span>
+
+                <strong>Good service should feel simple.</strong>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="why-copy">
+
+            <div class="eyebrow">
+
+                <span class="eyebrow-line"></span> WHY DIALTRUCK
+
+            </div>
+
+            <h2>Better than calling<br><span>a truck at random.</span></h2>
+
+            <p>
+
+                We help connect you with suitable local operators, while keeping
+
+                the process and pricing clear from the beginning.
+
+            </p>
+
+
+
+            <div class="benefit-list">
+
+                <div>
+
+                    <span>✓</span>
+
+                    <p>
+
+                        <strong>Clear price before work starts</strong>
+
+                        <small>Know the agreed scope and price before the job begins.</small>
+
+                    </p>
+
+                </div>
+
+                <div>
+
+                    <span>✓</span>
+
+                    <p>
+
+                        <strong>Local service network</strong>
+
+                        <small>Find service options across Coimbatore and nearby areas.</small>
+
+                    </p>
+
+                </div>
+
+                <div>
+
+                    <span>✓</span>
+
+                    <p>
+
+                        <strong>Payment options that work for you</strong>
+
+                        <small>Online payment options and cash, where available.</small>
+
+                    </p>
+
+                </div>
+
+                <div>
+
+                    <span>✓</span>
+
+                    <p>
+
+                        <strong>Support when you need it</strong>
+
+                        <small>Get in touch with our team for booking help.</small>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <button class="button-primary" type="button" (click)="openBooking()">
+
+                Book your service <span>↗</span>
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+
+    <section id="coverage" class="coverage-section">
+
+        <div class="section-wrap coverage-inner">
+
+            <div>
+
+                <div class="eyebrow">
+
+                    <span class="eyebrow-line"></span> AREAS WE COVER
+
+                </div>
+
+                <h2>Coimbatore is<br><span>our neighbourhood.</span></h2>
+
+                <p>
+
+                    Check your area and contact us if it isn't listed. Coverage
+
+                    and availability are confirmed when you book.
+
+                </p>
+
+                <a class="phone-link" href="tel:+917448680842">
+
+                    +91 74486 80842 <span>↗</span>
+
+                </a>
+
+            </div>
+
+
+
+            <div class="area-panel">
+
+                <div class="area-panel-head">
+
+                    <span class="map-symbol">⌖</span>
+
+                    <div>
+
+                        <strong>Service areas</strong>
+
+                        <small>Coimbatore and nearby locations</small>
+
+                    </div>
+
+                    <span class="area-count">16 areas</span>
+
+                </div>
+
+
+
+                <div class="area-grid">
+
+                    <span *ngFor="let item of areas">
+
+                        <i>↗</i>{{ item }}
+
+                    </span>
+
+                </div>
+
+
+
+                <div class="area-footer">
+
+                    <span class="live-dot"></span>
+
+                    Don't see your area? Ask our team
+
+                    <button type="button" (click)="openBooking()">
+
+                        Check availability ↗
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="cta-section section-wrap">
+
+        <div class="cta-card">
+
+            <div>
+
+                <div class="eyebrow">
+
+                    <span class="eyebrow-line"></span> LET'S GET IT SORTED
+
+                </div>
+
+                <h2>Need a truck?<br><span>Let's make it easy.</span></h2>
+
+                <p>Tell us what you need. We'll help you figure out the next step.</p>
+
+            </div>
+
+
+
+            <div class="cta-actions">
+
+                <button class="button-light" type="button" (click)="openBooking()">
+
+                    Book a truck now <span>↗</span>
+
+                </button>
+
+                <a href="https://wa.me/917448680842" target="_blank" rel="noopener">
+
+                    Or message us on WhatsApp ↗
+
+                </a>
+
+            </div>
+
+            <div class="cta-decoration">DT</div>
+
+        </div>
+
+    </section>
+
+
+
+    <section id="faq" class="faq-section section-wrap">
+
+        <div class="section-heading">
+
+            <div>
+
+                <div class="eyebrow">
+
+                    <span class="eyebrow-line"></span> GOT QUESTIONS?
+
+                </div>
+
+                <h2>A few things worth<br><span>knowing first.</span></h2>
+
+            </div>
+
+            <p>Still unsure? Give us a call and we'll help you work it out.</p>
+
+        </div>
+
+
+
+        <div class="faq-list">
+
+            <details>
+
+                <summary>How quickly can you arrange a truck?<span>+</span></summary>
+
+                <p>
+
+                    Same-day options may be available depending on your area,
+
+                    service type and truck availability. Our team will confirm the timing.
+
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>How much does septic tank cleaning cost?<span>+</span></summary>
+
+                <p>
+
+                    The price depends on the job requirements, capacity, location
+
+                    and truck availability. We confirm the scope and price before work begins.
+
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>What payment methods can I use?<span>+</span></summary>
+
+                <p>
+
+                    Payment options can include UPI and cash. Online payment options
+
+                    depend on the payment integration being enabled.
+
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>Do you serve apartments and commercial properties?<span>+</span></summary>
+
+                <p>
+
+                    Yes. Contact us with your property type, location and requirements
+
+                    so we can confirm the appropriate service.
+
+                </p>
+
+            </details>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+
+<footer class="site-footer">
+
+    <div class="section-wrap footer-main">
+
+        <div class="footer-about">
+
+            <a class="brand brand-footer" href="#home">
+
+                <span class="brand-mark">D<span>↗</span></span>
+
+                <span class="brand-name">
+
+                    dialtruck<span class="brand-period">.</span>
+
+                    <small>LOCAL SERVICE. DONE RIGHT.</small>
+
+                </span>
+
+            </a>
+
+            <p>
+
+                Coimbatore's local septic tank, wastewater and soap pit cleaning
+
+                service network. Clear process, upfront pricing and service support.
+
+            </p>
+
+        </div>
+
+
+
+        <div>
+
+            <h4>Explore</h4>
+
+            <a (click)="scrollTo('services')">Our services</a>
+
+            <a (click)="scrollTo('how-it-works')">How it works</a>
+
+            <a (click)="scrollTo('coverage')">Areas covered</a>
+
+            <a (click)="scrollTo('faq')">FAQs</a>
+
+        </div>
+
+
+
+        <div>
+
+            <h4>Get in touch</h4>
+
+            <a href="tel:+917448680842">+91 74486 80842</a>
+
+            <a href="https://wa.me/917448680842" target="_blank" rel="noopener">WhatsApp us ↗</a>
+
+            <span>Coimbatore, Tamil Nadu</span>
+
+        </div>
+
+
+
+        <div class="footer-cta">
+
+            <span>NEED A CLEAN START?</span>
+
+            <button type="button" (click)="openBooking()">Book a truck ↗</button>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="section-wrap footer-bottom">
+
+        <span>© 2026 DialTruck. All rights reserved.</span>
+
+        <span>Built for a cleaner Coimbatore.</span>
+
+    </div>
+
+</footer>
+
+
+
+</ng-container>
+
+<!-- BOOKING MODAL: one modal for creating and viewing bookings -->
+
+<div class="modal-backdrop" *ngIf="bookingOpen" (click)="closeBooking()">
+
+
+
+    <section class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title"
+
+        (click)="$event.stopPropagation()">
+
+
+
+        <button class="modal-close" type="button" (click)="closeBooking()" aria-label="Close booking">×</button>
+
+
+
+        <!-- MY BOOKINGS -->
+
+<!-- MY BOOKINGS -->
+
+<ng-container *ngIf="showMyBookings; else bookingFlow">
+
+    <div class="eyebrow">
+
+        <span class="eyebrow-line"></span>
+
+        YOUR ACCOUNT
+
+    </div>
+
+
+
+    <h2 id="booking-title">My <span>bookings.</span></h2>
+
+
+
+    <div *ngIf="bookingsLoading" role="status">
+
+        Loading your bookings...
+
+    </div>
+
+
+
+    <div class="notice error" *ngIf="errorMessage" role="alert">
+
+        {{ errorMessage }}
+
+    </div>
+
+
+
+    <div class="notice error" *ngIf="paymentError" role="alert">
+
+        {{ paymentError }}
+
+    </div>
+
+
+
+    <div class="notice" *ngIf="paymentMessage" role="status">
+
+        {{ paymentMessage }}
+
+    </div>
+
+
+
+    <div class="booking-history-list" *ngIf="!bookingsLoading">
+
+        <article
+
+            class="booking-history-item"
+
+            *ngFor="let item of bookings">
+
+
+
+            <div class="booking-history-heading">
+
+                <h3>{{ item.serviceName }}</h3>
+
+                <span class="booking-status">{{ item.status }}</span>
+
+            </div>
+
+
+
+            <p>{{ item.propertyType }} · {{ item.area }}</p>
+
+            <p>{{ item.address }}</p>
+
+
+
+            <p *ngIf="item.preferredDate">
+
+                Preferred date:
+
+                {{ item.preferredDate | date:'mediumDate' }}
+
+            </p>
+
+
+
+            <p *ngIf="item.quotedAmount != null">
+
+                Quoted amount:
+
+                <strong>
+
+                    {{ item.quotedAmount | currency:'INR':'symbol':'1.2-2' }}
+
+                </strong>
+
+            </p>
+
+<button *ngIf="item.quotedAmount != null
+
+      && item.quotedAmount > 0
+
+      && item.status !== 'Cancelled'
+
+      && item.status !== 'Completed'
+
+      && item.status !== 'Paid'" type="button" class="button-primary" [disabled]="payingBookingId !== null"
+
+    (click)="payBooking(item)">
+
+
+
+    {{
+
+    payingBookingId === item.id
+
+    ? 'Opening payment...'
+
+    : 'Pay Now'
+
+    }}
+
+</button>
+
+
+
+
+
+            <small>Booking reference: {{ item.id }}</small>
+
+            <small>Created: {{ item.createdAt | date:'medium' }}</small>
+
+        </article>
+
+
+
+        <p
+
+            *ngIf="bookings.length === 0 && !errorMessage"
+
+            class="modal-description">
+
+            You don't have any bookings yet.
+
+        </p>
+
+    </div> 
+
+
+
+<!-- PAYMENT HISTORY -->
+
+<section class="payment-history">
+
+  <button
+
+    type="button"
+
+    class="text-link"
+
+    (click)="paymentHistoryVisible
+
+      ? hidePaymentHistory()
+
+      : openPaymentHistory()">
+
+
+
+    {{ paymentHistoryVisible
+
+      ? 'Hide payment history ↑'
+
+      : 'View payment history →' }}
+
+  </button>
+
+
+
+  <div *ngIf="paymentHistoryVisible">
+
+    <h3>Payment history</h3>
+
+
+
+    <p *ngIf="paymentHistoryLoading" role="status">
+
+      Loading your payments...
+
+    </p>
+
+
+
+    <p
+
+      *ngIf="paymentHistoryError"
+
+      class="notice error"
+
+      role="alert">
+
+      {{ paymentHistoryError }}
+
+    </p>
+
+
+
+    <p
+
+      *ngIf="!paymentHistoryLoading
+
+        && !paymentHistoryError
+
+        && paymentHistory.length === 0">
+
+      No payment transactions found.
+
+    </p>
+
+
+
+    <article
+
+      class="booking-history-item"
+
+      *ngFor="let payment of paymentHistory">
+
+
+
+      <h4>{{ payment.bookingService }}</h4>
+
+
+
+      <p>{{ payment.bookingAddress }}</p>
+
+      <p>Area: {{ payment.bookingArea }}</p>
+
+
+
+      <p>
+
+        Amount:
+
+        <strong>
+
+          {{ payment.amount | currency:'INR':'symbol':'1.2-2' }}
+
+        </strong>
+
+      </p>
+
+
+
+      <p>
+
+        Payment status:
+
+        <strong>{{ payment.status }}</strong>
+
+      </p>
+
+
+
+      <p *ngIf="payment.razorpayPaymentId">
+
+        Payment ID: {{ payment.razorpayPaymentId }}
+
+      </p>
+
+
+
+      <p *ngIf="payment.paidAt">
+
+        Paid on: {{ payment.paidAt | date:'medium' }}
+
+      </p>
+
+
+
+      <p *ngIf="!payment.paidAt">
+
+        Created: {{ payment.createdAt | date:'medium' }}
+
+      </p>
+
+
+
+      <small>Booking reference: {{ payment.bookingId }}</small>
+
+      <div class="receipt-actions" *ngIf="payment.status === 'Paid'">
+
+  <button
+
+    type="button"
+
+    class="button-primary receipt-button"
+
+    (click)="printPaymentReceipt(payment)">
+
+
+
+    Print / Save receipt
+
+  </button>
+
+</div>
+
+    </article>
+
+  </div>
+
+</section> 
+
+
+
+    <button
+
+        type="button"
+
+        class="button-primary modal-submit"
+
+        (click)="startNewBooking()">
+
+        Create a booking <span>↗</span>
+
+    </button>
+
+</ng-container>
+
+
+
+
+
+        <!-- CREATE BOOKING -->
+
+        <ng-template #bookingFlow>
+
+            <ng-container *ngIf="!submitted; else bookingSubmitted">
+
+                <div class="eyebrow">
+
+                    <span class="eyebrow-line"></span>
+
+                    START YOUR BOOKING
+
+                </div>
+
+
+
+                <h2 id="booking-title">Let's find the<br><span>right truck.</span></h2>
+
+
+
+                <p class="modal-description">
+
+                    Tell us about your property and service requirements.
+
+                    Our team will review your request and confirm availability and pricing.
+
+                </p>
+
+
+
+                <div class="notice error" *ngIf="errorMessage" role="alert">
+
+                    {{ errorMessage }}
+
+                </div>
+
+
+
+                <div *ngIf="!auth.isLoggedIn()" class="login-required">
+
+                    <p>Please log in or register before submitting a booking.</p>
+
+                    <button type="button" class="button-primary modal-submit" (click)="loginToBook()">
+
+                        Log in to continue <span>↗</span>
+
+                    </button>
+
+                </div>
+
+
+
+                <form *ngIf="auth.isLoggedIn()" (ngSubmit)="submitBooking()" #bookingForm="ngForm">
+
+
+
+                    <label for="service">Service required *</label>
+
+                    <select id="service" name="service" [(ngModel)]="service" required>
+
+                        <option value="Septic Tank Cleaning">Septic Tank Cleaning</option>
+
+                        <option value="Wastewater Block Cleaning">Wastewater Block Cleaning</option>
+
+                        <option value="Soap Pit Cleaning">Soap Pit Cleaning</option>
+
+                        <option value="Help me choose">Help me choose</option>
+
+                    </select>
+
+
+
+                    <label for="propertyType">Property type *</label>
+
+                    <select id="propertyType" name="propertyType" [(ngModel)]="propertyType" required>
+
+                        <option value="Residential">Residential house</option>
+
+                        <option value="Apartment">Apartment / Housing complex</option>
+
+                        <option value="Commercial">Commercial building</option>
+
+                        <option value="Construction">Construction site</option>
+
+                        <option value="Industrial">Industrial property</option>
+
+                    </select>
+
+
+
+                    <label for="address">Full service address *</label>
+
+                    <input id="address" name="address" [(ngModel)]="address" required maxlength="200"
+
+                        placeholder="Door number, street and landmark">
+
+
+
+                    <label for="area">Area in/near Coimbatore *</label>
+
+                    <input id="area" name="area" [(ngModel)]="area" required maxlength="100"
+
+                        placeholder="e.g. Saravanampatti">
+
+
+
+                    <label for="postalCode">PIN code</label>
+
+                    <input id="postalCode" name="postalCode" [(ngModel)]="postalCode" pattern="[0-9]{6}" maxlength="6"
+
+                        inputmode="numeric" placeholder="6-digit PIN code">
+
+
+
+                    <label for="preferredDate">Preferred service date</label>
+
+                    <input id="preferredDate" name="preferredDate" [(ngModel)]="preferredDate" type="date">
+
+
+
+                    <label for="description">Additional details</label>
+
+                    <textarea id="description" name="description" [(ngModel)]="description" maxlength="2000" rows="3"
+
+                        placeholder="Tank size, blockage details or other requirements"></textarea>
+
+
+
+                    <p class="form-note">
+
+                        Your request will initially be marked Pending.
+
+                        The final price will be confirmed by the DialTruck team.
+
+                    </p>
+
+
+
+                    <button class="button-primary modal-submit" type="submit"
+
+                        [disabled]="!bookingForm.valid || loading">
+
+                        {{ loading ? 'Submitting...' : 'Submit booking request' }}
+
+                        <span *ngIf="!loading">↗</span>
+
+                    </button>
+
+
+
+                    <button type="button" class="text-link" (click)="openMyBookings()">
+
+                        View my bookings →
+
+                    </button>
+
+                </form>
+
+            </ng-container>
+
+
+
+            <!-- BOOKING SUBMISSION SUCCESS -->
+
+            <ng-template #bookingSubmitted>
+
+                <div class="success-mark">✓</div>
+
+                <h2>Booking <span>request received.</span></h2>
+
+
+
+                <p class="modal-description">{{ successMessage }}</p>
+
+
+
+                <article class="booking-history-item" *ngIf="createdBooking">
+
+                    <h3>{{ createdBooking.serviceName }}</h3>
+
+                    <p>{{ createdBooking.propertyType }} · {{ createdBooking.area }}</p>
+
+                    <p>{{ createdBooking.address }}</p>
+
+                    <p>Status: <strong>{{ createdBooking.status }}</strong></p>
+
+                    <p>Reference: {{ createdBooking.id }}</p>
+
+                </article>
+
+
+
+                <p class="form-note">
+
+                    Payment will become available after the team confirms your quotation.
+
+                </p>
+
+
+
+                <button type="button" class="button-primary modal-submit" (click)="openMyBookings()">
+
+                    View my bookings <span>↗</span>
+
+                </button>
+
+
+
+                <button type="button" class="text-link" (click)="closeBooking()">
+
+                    Close
+
+                </button>
+
+            </ng-template>
+
+        </ng-template>
+
+    </section>
+
+</div>
+
+
+
+<!-- Keep the authentication component exactly once -->
+
+ <dt-auth
+
+  (loginSuccess)="onLoginSuccess()">
+
+</dt-auth>
+
+
+
+<dt-admin-dashboard
+  *ngIf="adminDashboardOpen && isAdmin() && !leadsWorkspaceOpen"
+  (closeDashboard)="closeAdminDashboard()"
+  (openLeadsWorkspace)="openLeadsWorkspace()">
+</dt-admin-dashboard>
+
+
+
+<dt-customer-dashboard
+
+  *ngIf="customerDashboardOpen && auth.isLoggedIn() && !isAdmin()"
+
+  (closeDashboard)="closeCustomerDashboard()"
+
+  (bookService)="customerDashboardBookService()"
+
+  (viewBookings)="customerDashboardViewBookings()"
+
+  (viewPayments)="customerDashboardViewPayments()"
+
+  (logoutRequested)="customerDashboardLogout()">
+
+</dt-customer-dashboard>
+
+<dt-leads-workspace
+  *ngIf="leadsWorkspaceOpen && auth.isLoggedIn() && isAdmin()"
+  (closeWorkspace)="closeLeadsWorkspace()">
+</dt-leads-workspace>

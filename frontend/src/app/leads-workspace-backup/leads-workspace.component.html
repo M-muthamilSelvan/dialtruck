@@ -1,0 +1,372 @@
+<div class="lw-shell">
+  <aside class="lw-sidebar">
+    <div class="lw-brand">
+      <span class="lw-logo">D</span>
+      <span><strong>DialTruck</strong><small>LEADS WORKSPACE</small></span>
+    </div>
+
+    <div class="lw-section-label">WORKSPACE</div>
+
+    <button
+      *ngFor="let page of pages"
+      type="button"
+      class="lw-nav"
+      [class.active]="activePage === page"
+      (click)="setPage(page)">
+      <span class="lw-nav-icon">
+        {{ page === 'Overview' ? '▦' :
+           page === 'Map Search' ? '⌖' :
+           page === 'All Leads' ? '▤' :
+           page === 'Pipeline' ? '⇢' :
+           page === 'Proposals' ? '▧' :
+           page === 'Follow-ups' ? '◷' :
+           page === 'Reports' ? '▥' : '⚙' }}
+      </span>
+      {{ page }}
+      <span class="lw-nav-arrow" *ngIf="activePage === page">›</span>
+    </button>
+
+    <div class="lw-sidebar-bottom">
+      <span class="lw-online-dot"></span> Admin workspace
+      <button class="lw-back" type="button" (click)="closeWorkspace.emit()">
+        ← Back to Admin Dashboard
+      </button>
+    </div>
+  </aside>
+
+  <main class="lw-main">
+    <header class="lw-topbar">
+      <div>
+        <div class="lw-breadcrumb">DialTruck / Leads / {{ activePage }}</div>
+        <strong>{{ activePage }}</strong>
+      </div>
+      <div class="lw-user">
+        <span class="lw-avatar">DA</span>
+        <span><strong>Demo Admin</strong><small>Administrator</small></span>
+        <button type="button" class="lw-close" (click)="closeWorkspace.emit()" title="Back to admin">×</button>
+      </div>
+    </header>
+
+    <div class="lw-content">
+      <div class="lw-page-heading">
+        <div>
+          <span class="lw-eyebrow">SALES CRM · ADMIN CONSOLE</span>
+          <h1>{{ activePage === 'Overview' ? 'Leads Overview' : activePage }}</h1>
+          <p>Discover prospects, manage follow-ups and grow your service network.</p>
+        </div>
+        <span class="lw-demo-badge">DEMO DATA</span>
+      </div>
+
+      <ng-container *ngIf="activePage === 'Overview'">
+        <div class="lw-stats">
+          <article><span>Total leads</span><strong>{{ totalLeads }}</strong><small>All demo records</small></article>
+          <article><span>Contacted</span><strong>{{ contactedCount }}</strong><small>Contacted or later stage</small></article>
+          <article><span>Proposals sent</span><strong>{{ proposalCount }}</strong><small>Awaiting response</small></article>
+          <article><span>Converted</span><strong>{{ wonCount }}</strong><small>Won opportunities</small></article>
+        </div>
+
+        <div class="lw-overview-grid">
+          <section class="lw-panel">
+            <div class="lw-panel-heading"><h2>Lead pipeline</h2><button (click)="setPage('Pipeline')">View pipeline ↗</button></div>
+            <div class="lw-pipeline-row" *ngFor="let stage of [
+              {name:'New',count:2},
+              {name:'Qualified',count:1},
+              {name:'Contacted',count:1},
+              {name:'Proposal Sent',count:1},
+              {name:'Won',count:1}
+            ]">
+              <span>{{ stage.name }}</span>
+              <div class="lw-bar"><i [style.width.%]="stage.count / totalLeads * 100"></i></div>
+              <strong>{{ stage.count }}</strong>
+            </div>
+          </section>
+
+          <section class="lw-panel">
+            <div class="lw-panel-heading"><h2>Follow-ups to prioritise</h2><button (click)="setPage('Follow-ups')">View all ↗</button></div>
+            <div class="lw-follow-item" *ngFor="let lead of leads | slice:0:3">
+              <span class="lw-follow-icon">◷</span>
+              <div><strong>{{ lead.company }}</strong><small>{{ lead.contact }}</small></div>
+              <span class="lw-priority" [class.high]="lead.priority === 'High'">{{ lead.priority }}</span>
+            </div>
+          </section>
+        </div>
+
+        <section class="lw-panel lw-recent">
+          <div class="lw-panel-heading"><h2>Recent leads</h2><button (click)="setPage('All Leads')">View all leads ↗</button></div>
+          <div class="lw-table-wrap">
+            <table>
+              <thead><tr><th>Company</th><th>Type</th><th>City</th><th>Status</th><th>Priority</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let lead of leads | slice:0:4">
+                  <td><strong>{{ lead.company }}</strong><small>{{ lead.contact }}</small></td>
+                  <td>{{ lead.type }}</td><td>{{ lead.city }}</td>
+                  <td><span class="lw-status">{{ lead.status }}</span></td>
+                  <td>{{ lead.priority }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="activePage === 'Map Search'">
+        <section class="lw-panel lw-search-panel">
+          <div class="lw-panel-heading"><h2>Find businesses by location</h2><span class="lw-demo-badge">DEMO MODE</span></div>
+          <p class="lw-muted">Choose an area and business category to preview potential leads. Results below are fictional demo records, not live Google Maps results.</p>
+          <div class="lw-search-form">
+            <label>City or area<input [(ngModel)]="city" placeholder="e.g. Saravanampatti, Coimbatore"></label>
+            <label>Business category
+              <select [(ngModel)]="category">
+                <option>Apartment</option><option>Construction</option>
+                <option>Commercial</option><option>Property Manager</option>
+              </select>
+            </label>
+            <label>Search radius
+              <select><option>5 km</option><option>10 km</option><option>20 km</option><option>50 km</option></select>
+            </label>
+            <button class="lw-primary" type="button" (click)="runDemoSearch()">⌕ Search area</button>
+          </div>
+        </section>
+
+        <div class="lw-map-results">
+          <section class="lw-map-placeholder">
+            <div class="lw-map-grid"></div>
+            <span class="lw-map-pin">⌖</span>
+            <div class="lw-map-caption"><strong>{{ city || 'Coimbatore' }}</strong><small>Illustrative map preview</small></div>
+          </section>
+          <section class="lw-panel">
+            <div class="lw-panel-heading"><h2>Search results</h2><span>{{ filteredLeads.length }} demo leads</span></div>
+            <p class="lw-muted" *ngIf="!searched">Run a search to preview matching demo prospects.</p>
+            <article class="lw-result" *ngFor="let lead of filteredLeads">
+              <input type="checkbox" [checked]="selected.includes(lead.id)" (change)="toggleSelection(lead.id)">
+              <div><strong>{{ lead.company }}</strong><small>{{ lead.type }} · {{ city || lead.city }}</small><span>{{ lead.contact }}</span></div>
+              <span class="lw-status">{{ lead.status }}</span>
+            </article>
+            <button class="lw-primary lw-import" type="button" (click)="importSelectedDemoLeads()">Import selected ({{ selected.length }})</button>
+          </section>
+        </div>
+      </ng-container>
+
+
+      <!-- ALL LEADS: searchable master list -->
+      <ng-container *ngIf="activePage === 'All Leads'">
+        <section class="lw-panel">
+          <div class="lw-panel-heading">
+            <div><h2>All leads</h2><p class="lw-muted">Search and review every demo prospect.</p></div>
+            <span class="lw-demo-badge">{{ filteredLeads.length }} DEMO RECORDS</span>
+          </div>
+          <div class="lw-list-toolbar">
+            <input [(ngModel)]="searchText" placeholder="Search company, contact or city...">
+            <button class="lw-secondary" type="button" (click)="exportDemoCsv()">Export CSV ↓</button>
+            <button class="lw-primary" type="button" (click)="setPage('Map Search')">+ Find leads</button>
+          </div>
+          <div class="lw-table-wrap">
+            <table>
+              <thead><tr><th>Company / Contact</th><th>City</th><th>Lead type</th><th>Status</th><th>Priority</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let lead of filteredLeads; trackBy: trackByCompany">
+                  <td><strong>{{ lead.company }}</strong><small>{{ lead.contact }}</small></td>
+                  <td>{{ lead.city }}</td><td>{{ lead.type }}</td>
+                  <td><span class="lw-status">{{ lead.status }}</span></td>
+                  <td>{{ lead.priority }}</td><td>{{ lead.source }}</td>
+                </tr>
+                <tr *ngIf="filteredLeads.length === 0"><td colspan="6" class="lw-empty">No matching leads. Try another search.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="lw-table-foot">Fictional demo records. Imported live leads are not connected yet.</p>
+        </section>
+      </ng-container>
+
+      <!-- PIPELINE: separate sales-stage Kanban board -->
+      <ng-container *ngIf="activePage === 'Pipeline'">
+        <section class="lw-panel lw-pipeline-page">
+          <div class="lw-panel-heading">
+            <div>
+              <h2>Sales Pipeline</h2>
+              <p class="lw-muted">Move demo prospects through the sales journey.</p>
+            </div>
+            <span class="lw-demo-badge">DEMO PIPELINE</span>
+          </div>
+
+          <div class="lw-list-toolbar">
+            <input [(ngModel)]="searchText" placeholder="Search company or contact...">
+            <button class="lw-secondary" type="button" (click)="exportDemoCsv()">Export CSV ↓</button>
+          </div>
+
+          <div class="lw-sales-board">
+            <section class="lw-sales-column" *ngFor="let stage of ['New','Contacted','Qualified','Proposal Sent','Won']">
+              <header class="lw-sales-column-header" [attr.data-stage]="stage">
+                <strong>{{ stage }}</strong>
+                <span>{{ countForStage(stage) }}</span>
+              </header>
+
+              <ng-container *ngFor="let lead of filteredLeads; trackBy: trackByCompany">
+                <article class="lw-sales-card" *ngIf="lead.status === stage">
+                  <strong>{{ lead.company }}</strong>
+                  <small>{{ lead.contact }}</small>
+                  <div class="lw-sales-card-meta">{{ lead.city }} · {{ lead.type }}</div>
+                  <span class="lw-priority" [class.high]="lead.priority === 'High'">
+                    {{ lead.priority }} priority
+                  </span>
+                  <label class="lw-stage-control">
+                    Change demo stage
+                    <select [ngModel]="lead.status"
+                      (ngModelChange)="changeDemoStage(lead, $event)">
+                      <option value="New">New</option>
+                      <option value="Contacted">Contacted</option>
+                      <option value="Qualified">Qualified</option>
+                      <option value="Proposal Sent">Proposal Sent</option>
+                      <option value="Won">Won</option>
+                      <option value="Lost">Lost</option>
+                    </select>
+                  </label>
+                </article>
+              </ng-container>
+
+              <p class="lw-column-empty"
+                *ngIf="!hasLeadsForStage(stage)">
+                No leads in this stage
+              </p>
+            </section>
+          </div>
+          <p class="lw-table-foot">Fictional demo data. Stage changes are held in the browser and are not saved to the backend.</p>
+        </section>
+      </ng-container>
+
+      <!-- PROPOSALS: Proposal Studio matching the design PDF -->
+      <ng-container *ngIf="activePage === 'Proposals'">
+        <section class="lw-proposal-studio">
+          <div class="lw-studio-heading">
+            <div>
+              <h2>Proposal Studio</h2>
+              <p>Create, preview and prepare a proposal for a demo lead.</p>
+            </div>
+            <span class="lw-demo-badge">SIMULATED PREVIEW</span>
+          </div>
+
+          <div class="lw-proposal-grid">
+            <section class="lw-panel lw-proposal-form">
+              <h3>Proposal settings</h3>
+
+              <label>Lead
+                <select [(ngModel)]="proposalLead">
+                  <option *ngFor="let lead of leads" [value]="lead.company">
+                    {{ lead.company }} (Demo)
+                  </option>
+                </select>
+              </label>
+
+              <label>Template
+                <select [(ngModel)]="proposalTemplate">
+                  <option>DialTruck Partnership v1</option>
+                  <option>Transport Service Proposal</option>
+                  <option>Fleet Management Proposal</option>
+                </select>
+              </label>
+
+              <label>Channel
+                <select [(ngModel)]="proposalChannel">
+                  <option>Email (test mode)</option>
+                  <option>SMS (preview only)</option>
+                  <option>Download PDF (demo)</option>
+                </select>
+              </label>
+
+              <label>Recipient
+                <input [(ngModel)]="proposalRecipient"
+                  placeholder="Enter demo recipient name or email">
+              </label>
+
+              <label>Email subject
+                <input [(ngModel)]="proposalSubject">
+              </label>
+
+              <label>Proposal message
+                <textarea [(ngModel)]="proposalMessage" rows="6"></textarea>
+              </label>
+
+              <div class="lw-proposal-actions">
+                <button class="lw-primary" type="button" (click)="previewDemoProposal()">
+                  Preview proposal
+                </button>
+                <button class="lw-secondary" type="button" (click)="downloadDemoProposal()">
+                  Download demo text
+                </button>
+              </div>
+
+              <p class="lw-table-foot">
+                No email or SMS is sent. Live delivery needs an approved provider and recipient verification.
+              </p>
+            </section>
+
+            <section class="lw-panel lw-email-preview">
+              <div class="lw-preview-top">
+                <div><span class="lw-preview-dot"></span><strong>Email preview</strong></div>
+                <span>DEMO</span>
+              </div>
+              <div class="lw-email-subject"><strong>Subject:</strong> {{ proposalSubject }}</div>
+              <div class="lw-email-body">
+                <p>Dear {{ proposalRecipient || 'Prospective Partner' }},</p>
+                <p>Greetings from DialTruck.</p>
+                <p>{{ proposalMessage }}</p>
+                <p>We would welcome the opportunity to discuss your requirements and explore a potential partnership with your organisation.</p>
+                <p>Best regards,<br><strong>DialTruck Team</strong></p>
+              </div>
+              <div class="lw-preview-footer">
+                <span class="lw-demo-badge">SIMULATED PREVIEW</span>
+                <p>{{ proposalTemplate }} · {{ proposalChannel }}</p>
+                <p>Selected lead: {{ proposalLead }}</p>
+              </div>
+              <div class="lw-preview-notice">
+                This is a fictional preview. It does not contact the selected company.
+              </div>
+            </section>
+          </div>
+        </section>
+      </ng-container>
+
+      <!-- FOLLOW-UPS: open leads that need attention -->
+      <ng-container *ngIf="activePage === 'Follow-ups'">
+        <section class="lw-panel">
+          <div class="lw-panel-heading">
+            <div><h2>Follow-up queue</h2><p class="lw-muted">Prioritise open prospects for the next contact.</p></div>
+            <span class="lw-demo-badge">{{ followUpsCount }} HIGH PRIORITY</span>
+          </div>
+          <div class="lw-list-toolbar">
+            <input [(ngModel)]="searchText" placeholder="Search follow-ups...">
+            <button class="lw-secondary" type="button" (click)="exportDemoCsv()">Export CSV ↓</button>
+          </div>
+          <div class="lw-follow-item" *ngFor="let lead of filteredLeads; trackBy: trackByCompany">
+            <ng-container *ngIf="lead.status !== 'Won' && lead.status !== 'Lost'">
+              <span class="lw-follow-icon">◷</span>
+              <div>
+                <strong>{{ lead.company }}</strong>
+                <small>{{ lead.contact }} · {{ lead.city }} · Suggested follow-up: Next business day</small>
+                <small>Current stage: {{ lead.status }}</small>
+              </div>
+              <span class="lw-priority" [class.high]="lead.priority === 'High'">{{ lead.priority }}</span>
+            </ng-container>
+          </div>
+          <p class="lw-table-foot">Demo follow-up schedule. Calendar reminders and notifications are not connected.</p>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="activePage === 'Reports'">
+        <div class="lw-stats">
+          <article><span>Total demo leads</span><strong>{{ totalLeads }}</strong></article>
+          <article><span>Contacted and later</span><strong>{{ contactedCount }}</strong></article>
+          <article><span>Proposals</span><strong>{{ proposalCount }}</strong></article>
+          <article><span>Won</span><strong>{{ wonCount }}</strong></article>
+        </div>
+        <section class="lw-panel"><h2>Report export</h2><p class="lw-muted">Export the currently listed demo lead records as a CSV file.</p><button class="lw-primary" (click)="exportDemoCsv()">Export demo report ↓</button></section>
+      </ng-container>
+
+      <ng-container *ngIf="activePage === 'Settings'">
+        <section class="lw-panel"><h2>Workspace settings</h2><p class="lw-muted">Lead discovery is currently in demo mode. Connect an approved Places API key on the backend before enabling live business search.</p><div class="lw-setting-row"><span>Lead source</span><strong>Demo data</strong></div><div class="lw-setting-row"><span>CRM database</span><strong>Existing DialTruck API</strong></div><div class="lw-setting-row"><span>Live map search</span><strong>Not connected</strong></div></section>
+      </ng-container>
+
+      <footer class="lw-footer">DialTruck Leads Workspace · Demo records are fictional · Live discovery requires API integration</footer>
+    </div>
+  </main>
+</div>

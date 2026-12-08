@@ -1,0 +1,2242 @@
+  <div class="lw-shell">
+
+  <aside class="lw-sidebar">
+
+    <div class="lw-brand">
+
+      <span class="lw-logo">D</span>
+
+      <span><strong>DialTruck</strong><small>LEADS WORKSPACE</small></span>
+
+    </div>
+
+
+
+    <div class="lw-section-label">WORKSPACE</div>
+
+
+
+    <button
+
+      *ngFor="let page of pages"
+
+      type="button"
+
+      class="lw-nav"
+
+      [class.active]="activePage === page"
+
+      (click)="setPage(page)">
+
+      <span class="lw-nav-icon">
+
+        {{ page === 'Overview' ? '▦' :
+
+           page === 'Map Search' ? '⌖' :
+
+           page === 'All Leads' ? '▤' :
+
+           page === 'Pipeline' ? '⇢' :
+
+           page === 'Proposals' ? '▧' :
+
+           page === 'Follow-ups' ? '◷' :
+
+           page === 'Reports' ? '▥' : '⚙' }}
+
+      </span>
+
+      {{ page }}
+
+      <span class="lw-nav-arrow" *ngIf="activePage === page">›</span>
+
+    </button>
+
+
+
+    <div class="lw-sidebar-bottom">
+
+      <span class="lw-online-dot"></span> Admin workspace
+
+      <button class="lw-back" type="button" (click)="closeWorkspace.emit()">
+
+        ← Back to Admin Dashboard
+
+      </button>
+
+    </div>
+
+  </aside>
+
+
+
+  <main class="lw-main">
+
+    <header class="lw-topbar">
+
+      <div>
+
+        <div class="lw-breadcrumb">DialTruck / Leads / {{ activePage }}</div>
+
+        <strong>{{ activePage }}</strong>
+
+      </div>
+
+      <div class="lw-user">
+
+        <span class="lw-avatar">DA</span>
+
+        <span><strong>Demo Admin</strong><small>Administrator</small></span>
+
+        <button type="button" class="lw-close" (click)="closeWorkspace.emit()" title="Back to admin">×</button>
+
+      </div>
+
+    </header>
+
+
+
+    <div class="lw-content">
+
+      <div class="lw-page-heading">
+
+        <div>
+
+          <span class="lw-eyebrow">SALES CRM · ADMIN CONSOLE</span>
+
+          <h1>{{ activePage === 'Overview' ? 'Leads Overview' : activePage }}</h1>
+
+          <p>Discover prospects, manage follow-ups and grow your service network.</p>
+
+        </div>
+
+        <span class="lw-demo-badge" *ngIf="activePage !== 'All Leads'">DEMO DATA</span>
+
+      </div>
+
+
+
+      <ng-container *ngIf="activePage === 'Overview'">
+
+        <div class="lw-stats">
+
+          <article><span>Total leads</span><strong>{{ totalLeads }}</strong><small>All demo records</small></article>
+
+          <article><span>Contacted</span><strong>{{ contactedCount }}</strong><small>Contacted or later stage</small></article>
+
+          <article><span>Proposals sent</span><strong>{{ proposalCount }}</strong><small>Awaiting response</small></article>
+
+          <article><span>Converted</span><strong>{{ wonCount }}</strong><small>Won opportunities</small></article>
+
+        </div>
+
+
+
+        <div class="lw-overview-grid">
+
+          <section class="lw-panel">
+
+            <div class="lw-panel-heading"><h2>Lead pipeline</h2><button (click)="setPage('Pipeline')">View pipeline ↗</button></div>
+
+            <div class="lw-pipeline-row" *ngFor="let stage of [
+
+              {name:'New',count:2},
+
+              {name:'Qualified',count:1},
+
+              {name:'Contacted',count:1},
+
+              {name:'Proposal Sent',count:1},
+
+              {name:'Won',count:1}
+
+            ]">
+
+              <span>{{ stage.name }}</span>
+
+              <div class="lw-bar"><i [style.width.%]="stage.count / totalLeads * 100"></i></div>
+
+              <strong>{{ stage.count }}</strong>
+
+            </div>
+
+          </section>
+
+
+
+          <section class="lw-panel">
+
+            <div class="lw-panel-heading"><h2>Follow-ups to prioritise</h2><button (click)="setPage('Follow-ups')">View all ↗</button></div>
+
+            <div class="lw-follow-item" *ngFor="let lead of leads | slice:0:3">
+
+              <span class="lw-follow-icon">◷</span>
+
+              <div><strong>{{ lead.company }}</strong><small>{{ lead.contact }}</small></div>
+
+              <span class="lw-priority" [class.high]="lead.priority === 'High'">{{ lead.priority }}</span>
+
+            </div>
+
+          </section>
+
+        </div>
+
+
+
+        <section class="lw-panel lw-recent">
+
+          <div class="lw-panel-heading"><h2>Recent leads</h2><button (click)="setPage('All Leads')">View all leads ↗</button></div>
+
+          <div class="lw-table-wrap">
+
+            <table>
+
+              <thead><tr><th>Company</th><th>Type</th><th>City</th><th>Status</th><th>Priority</th></tr></thead>
+
+              <tbody>
+
+                <tr *ngFor="let lead of leads | slice:0:4">
+
+                  <td><strong>{{ lead.company }}</strong><small>{{ lead.contact }}</small></td>
+
+                  <td>{{ lead.type }}</td><td>{{ lead.city }}</td>
+
+                  <td><span class="lw-status">{{ lead.status }}</span></td>
+
+                  <td>{{ lead.priority }}</td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </section>
+
+      </ng-container>
+
+
+
+      <ng-container *ngIf="activePage === 'Map Search'">
+
+        <section class="lw-panel lw-search-panel">
+
+          <div class="lw-panel-heading"><h2>Find businesses by location</h2><span class="lw-demo-badge">DEMO MODE</span></div>
+
+          <p class="lw-muted">Choose an area and business category to preview potential leads. Results below are fictional demo records, not live Google Maps results.</p>
+
+          <div class="lw-search-form">
+
+            <label>City or area<input [(ngModel)]="city" placeholder="e.g. Saravanampatti, Coimbatore"></label>
+
+            <label>Business category
+
+              <select [(ngModel)]="category">
+
+                <option>Apartment</option><option>Construction</option>
+
+                <option>Commercial</option><option>Property Manager</option>
+
+              </select>
+
+            </label>
+
+            <label>Search radius
+
+              <select><option>5 km</option><option>10 km</option><option>20 km</option><option>50 km</option></select>
+
+            </label>
+
+            <button class="lw-primary" type="button" (click)="runDemoSearch()">⌕ Search area</button>
+
+          </div>
+
+        </section>
+
+
+
+        <div class="lw-map-results">
+
+          <section class="lw-map-placeholder">
+
+            <div class="lw-map-grid"></div>
+
+            <span class="lw-map-pin">⌖</span>
+
+            <div class="lw-map-caption"><strong>{{ city || 'Coimbatore' }}</strong><small>Illustrative map preview</small></div>
+
+          </section>
+
+          <section class="lw-panel">
+
+            <div class="lw-panel-heading"><h2>Search results</h2><span>{{ filteredLeads.length }} demo leads</span></div>
+
+            <p class="lw-muted" *ngIf="!searched">Run a search to preview matching demo prospects.</p>
+
+            <article class="lw-result" *ngFor="let lead of filteredLeads">
+
+              <input type="checkbox" [checked]="selected.includes(lead.id)" (change)="toggleSelection(lead.id)">
+
+              <div><strong>{{ lead.company }}</strong><small>{{ lead.type }} · {{ city || lead.city }}</small><span>{{ lead.contact }}</span></div>
+
+              <span class="lw-status">{{ lead.status }}</span>
+
+            </article>
+
+            <button class="lw-primary lw-import" type="button" (click)="importSelectedDemoLeads()">Import selected ({{ selected.length }})</button>
+
+          </section>
+
+        </div>
+
+      </ng-container>
+
+
+
+
+
+      <!-- DATABASE-BACKED ALL LEADS -->
+
+      <ng-container *ngIf="activePage === 'All Leads'">
+
+        <section class="lw-panel">
+
+
+
+          <div class="lw-panel-heading">
+
+            <div>
+
+              <h2>All CRM Leads</h2>
+
+              <p class="lw-muted">
+
+                Live records retrieved from the DialTruck PostgreSQL database.
+
+              </p>
+
+            </div>
+
+
+
+            <button class="lw-primary" type="button"
+
+              (click)="openNewDatabaseLead()">
+
+              + Add New Lead
+
+            </button>
+
+          </div>
+
+
+
+          <div class="lw-list-toolbar">
+
+            <input
+
+              [(ngModel)]="dbSearchText"
+
+              placeholder="Search company, contact or city..."
+
+              (keyup.enter)="loadDatabaseLeads()">
+
+
+
+            <button class="lw-secondary" type="button"
+
+              (click)="loadDatabaseLeads()">
+
+              Search
+
+            </button>
+
+
+
+            <button class="lw-secondary" type="button"
+
+              (click)="loadDatabaseLeads()">
+
+              ↻ Refresh
+
+            </button>
+
+          </div>
+
+
+
+          <p *ngIf="notice" class="lw-table-foot">{{ notice }}</p>
+
+
+
+          <p *ngIf="dbLoading" class="lw-muted">
+
+            Loading leads from database...
+
+          </p>
+
+
+
+          <div class="lw-table-wrap" *ngIf="!dbLoading">
+
+            <table>
+
+              <thead>
+
+                <tr>
+
+                  <th>Company / Contact</th>
+
+                  <th>Phone</th>
+
+                  <th>City</th>
+
+                  <th>Lead Type</th>
+
+                  <th>Status</th>
+
+                  <th>Priority</th>
+
+                  <th>Source</th>
+
+                  <th>Actions</th>
+
+                </tr>
+
+              </thead>
+
+
+
+              <tbody>
+
+                <tr *ngFor="let lead of databaseLeads">
+
+                  <td>
+
+                    <strong>{{ lead.companyName }}</strong>
+
+                    <small>{{ lead.contactPerson || 'No contact person' }}</small>
+
+                  </td>
+
+
+
+                  <td>{{ lead.phoneNumber || '—' }}</td>
+
+                  <td>{{ lead.city }}</td>
+
+                  <td>{{ lead.leadType }}</td>
+
+
+
+                  <td>
+
+                    <select
+
+                      [ngModel]="lead.status"
+
+                      (ngModelChange)="updateDatabaseLeadStatus(lead, $event)">
+
+                      <option value="New">New</option>
+
+                      <option value="Qualified">Qualified</option>
+
+                      <option value="Contacted">Contacted</option>
+
+                      <option value="Proposal Sent">Proposal Sent</option>
+
+                      <option value="Won">Won</option>
+
+                      <option value="Lost">Lost</option>
+
+                      <option value="Do Not Contact">Do Not Contact</option>
+
+                    </select>
+
+                  </td>
+
+
+
+                  <td>{{ lead.priority }}</td>
+
+                  <td>{{ lead.source }}</td>
+
+
+
+                  <td>
+
+                     <div class="lw-proposal-actions">
+
+  <button class="lw-secondary" type="button"
+
+    (click)="openLeadDetails(lead)">
+
+    Details
+
+  </button>
+
+
+
+  <button class="lw-secondary" type="button"
+
+    (click)="editDatabaseLead(lead)">
+
+    Edit
+
+  </button>
+
+</div>
+
+                  </td>
+
+                </tr>
+
+
+
+                <tr *ngIf="databaseLeads.length === 0">
+
+                  <td colspan="8" class="lw-empty">
+
+                    No database leads found. Add your first lead.
+
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+
+
+          <p class="lw-table-foot">
+
+            Total database records: {{ databaseLeads.length }}
+
+          </p>
+
+        </section>
+
+
+
+        <!-- CREATE / EDIT DATABASE LEAD FORM -->
+
+        <section class="lw-panel" *ngIf="dbFormOpen">
+
+          <div class="lw-panel-heading">
+
+            <div>
+
+              <h2>{{ editingDbLeadId ? 'Edit Lead' : 'Create New Lead' }}</h2>
+
+              <p class="lw-muted">Save this record directly to PostgreSQL.</p>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="lw-form-grid">
+
+
+
+            <label>Company Name *
+
+              <input [(ngModel)]="dbLeadForm.companyName"
+
+                placeholder="Enter company name">
+
+            </label>
+
+
+
+            <label>Contact Person
+
+              <input [(ngModel)]="dbLeadForm.contactPerson"
+
+                placeholder="Contact person">
+
+            </label>
+
+
+
+            <label>Phone Number
+
+              <input [(ngModel)]="dbLeadForm.phoneNumber"
+
+                placeholder="Phone number">
+
+            </label>
+
+
+
+            <label>Email
+
+              <input type="email" [(ngModel)]="dbLeadForm.email"
+
+                placeholder="Email address">
+
+            </label>
+
+
+
+            <label>Lead Type
+
+              <select [(ngModel)]="dbLeadForm.leadType">
+
+                <option>Apartment</option>
+
+                <option>Construction</option>
+
+                <option>Commercial</option>
+
+                <option>Property Manager</option>
+
+                <option>Other</option>
+
+              </select>
+
+            </label>
+
+
+
+            <label>City *
+
+              <input [(ngModel)]="dbLeadForm.city"
+
+                placeholder="City">
+
+            </label>
+
+
+
+            <label>Area
+
+              <input [(ngModel)]="dbLeadForm.area"
+
+                placeholder="Area">
+
+            </label>
+
+
+
+            <label>Address
+
+              <input [(ngModel)]="dbLeadForm.address"
+
+                placeholder="Full address">
+
+            </label>
+
+
+
+            <label>Postal Code
+
+              <input [(ngModel)]="dbLeadForm.postalCode"
+
+                placeholder="Postal code">
+
+            </label>
+
+
+
+            <label>Source
+
+              <select [(ngModel)]="dbLeadForm.source">
+
+                <option>Manual</option>
+
+                <option>Google Maps</option>
+
+                <option>Website</option>
+
+                <option>Referral</option>
+
+                <option>Other</option>
+
+              </select>
+
+            </label>
+
+
+
+            <label>Status
+
+              <select [(ngModel)]="dbLeadForm.status">
+
+                <option>New</option>
+
+                <option>Qualified</option>
+
+                <option>Contacted</option>
+
+                <option>Proposal Sent</option>
+
+                <option>Won</option>
+
+                <option>Lost</option>
+
+                <option>Do Not Contact</option>
+
+              </select>
+
+            </label>
+
+
+
+            <label>Priority
+
+              <select [(ngModel)]="dbLeadForm.priority">
+
+                <option>Low</option>
+
+                <option>Medium</option>
+
+                <option>High</option>
+
+              </select>
+
+            </label>
+
+
+
+            <label class="lw-form-full">Notes
+
+              <textarea [(ngModel)]="dbLeadForm.notes"
+
+                rows="4" placeholder="Lead notes..."></textarea>
+
+            </label>
+
+
+
+          </div>
+
+
+
+          <div class="lw-proposal-actions">
+
+            <button class="lw-primary" type="button"
+
+              [disabled]="dbSaving"
+
+              (click)="saveDatabaseLead()">
+
+              {{ dbSaving ? 'Saving...' : 'Save Lead' }}
+
+            </button>
+
+
+
+            <button class="lw-secondary" type="button"
+
+              (click)="cancelDatabaseLeadForm()">
+
+              Cancel
+
+            </button>
+
+          </div>
+
+        </section>
+
+      </ng-container>
+
+
+
+      <!-- DATABASE LEAD DETAILS -->
+
+<ng-container *ngIf="activePage === 'Lead Details' && selectedDatabaseLead">
+
+
+
+  <div class="lw-panel">
+
+
+
+    <button class="lw-secondary" type="button"
+
+      (click)="backToDatabaseLeads()">
+
+      ← Back to All Leads
+
+    </button>
+
+
+
+    <div class="lw-panel-heading" style="margin-top:20px">
+
+      <div>
+
+        <h2>{{ selectedDatabaseLead.companyName }}</h2>
+
+        <p class="lw-muted">
+
+          {{ selectedDatabaseLead.leadType }} ·
+
+          {{ selectedDatabaseLead.city }} ·
+
+          {{ selectedDatabaseLead.status }}
+
+        </p>
+
+      </div>
+
+
+
+      <span class="lw-priority"
+
+        [class.high]="selectedDatabaseLead.priority === 'High'">
+
+        {{ selectedDatabaseLead.priority }} Priority
+
+      </span>
+
+    </div>
+
+
+
+    <p *ngIf="notice" class="lw-table-foot">{{ notice }}</p>
+
+
+
+    <!-- BUSINESS INFORMATION -->
+
+    <section class="lw-panel">
+
+      <h3>Business Information</h3>
+
+
+
+      <div class="lw-form-grid">
+
+        <div>
+
+          <strong>Company</strong>
+
+          <p>{{ selectedDatabaseLead.companyName }}</p>
+
+        </div>
+
+
+
+        <div>
+
+          <strong>Contact Person</strong>
+
+          <p>{{ selectedDatabaseLead.contactPerson || 'Not provided' }}</p>
+
+        </div>
+
+
+
+        <div>
+
+          <strong>Phone</strong>
+
+          <p>{{ selectedDatabaseLead.phoneNumber || 'Not provided' }}</p>
+
+        </div>
+
+
+
+        <div>
+
+          <strong>Email</strong>
+
+          <p>{{ selectedDatabaseLead.email || 'Not provided' }}</p>
+
+        </div>
+
+
+
+        <div>
+
+          <strong>Address</strong>
+
+          <p>{{ selectedDatabaseLead.address || 'Not provided' }}</p>
+
+        </div>
+
+
+
+        <div>
+
+          <strong>Source</strong>
+
+          <p>{{ selectedDatabaseLead.source }}</p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- CONTACT MANAGEMENT -->
+
+    <section class="lw-panel">
+
+
+
+      <div class="lw-panel-heading">
+
+        <div>
+
+          <h3>Contact Management</h3>
+
+          <p class="lw-muted">
+
+            Manage multiple contacts associated with this company.
+
+          </p>
+
+        </div>
+
+
+
+        <button class="lw-primary" type="button"
+
+          (click)="openContactForm()">
+
+          + Add Contact
+
+        </button>
+
+      </div>
+
+
+
+      <div class="lw-table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Name</th>
+
+              <th>Role</th>
+
+              <th>Phone</th>
+
+              <th>Email</th>
+
+              <th>Verification</th>
+
+              <th>Primary</th>
+
+              <th>Actions</th>
+
+            </tr>
+
+          </thead>
+
+
+
+          <tbody>
+
+            <tr *ngFor="let contact of leadContacts">
+
+              <td>{{ contact.fullName }}</td>
+
+              <td>{{ contact.roleTitle || '—' }}</td>
+
+              <td>{{ contact.phoneNumber || '—' }}</td>
+
+              <td>{{ contact.email || '—' }}</td>
+
+              <td>{{ contact.verificationStatus }}</td>
+
+              <td>{{ contact.isPrimary ? 'Yes' : 'No' }}</td>
+
+
+
+              <td>
+
+                <button class="lw-secondary" type="button"
+
+                  (click)="deleteDatabaseContact(contact)">
+
+                  Delete
+
+                </button>
+
+              </td>
+
+            </tr>
+
+
+
+            <tr *ngIf="leadContacts.length === 0">
+
+              <td colspan="7" class="lw-empty">
+
+                No contacts added yet.
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+
+      <div *ngIf="showContactForm" class="lw-form-grid">
+
+
+
+        <label>Full Name *
+
+          <input [(ngModel)]="contactForm.fullName">
+
+        </label>
+
+
+
+        <label>Role / Designation
+
+          <input [(ngModel)]="contactForm.roleTitle">
+
+        </label>
+
+
+
+        <label>Phone
+
+          <input [(ngModel)]="contactForm.phoneNumber">
+
+        </label>
+
+
+
+        <label>Email
+
+          <input type="email" [(ngModel)]="contactForm.email">
+
+        </label>
+
+
+
+        <label>Verification
+
+          <select [(ngModel)]="contactForm.verificationStatus">
+
+            <option value="Unverified">Unverified</option>
+
+            <option value="Verified">Verified</option>
+
+            <option value="Unavailable">Unavailable</option>
+
+          </select>
+
+        </label>
+
+
+
+        <label>Source URL
+
+          <input [(ngModel)]="contactForm.sourceUrl">
+
+        </label>
+
+
+
+        <label>
+
+          <input type="checkbox"
+
+            [(ngModel)]="contactForm.isPrimary">
+
+          Primary contact
+
+        </label>
+
+
+
+        <label>
+
+          <input type="checkbox"
+
+            [(ngModel)]="contactForm.doNotContact">
+
+          Do not contact
+
+        </label>
+
+
+
+        <div class="lw-form-full lw-proposal-actions">
+
+          <button class="lw-primary"
+
+            [disabled]="contactSaving"
+
+            (click)="saveDatabaseContact()">
+
+            {{ contactSaving ? 'Saving...' : 'Save Contact' }}
+
+          </button>
+
+
+
+          <button class="lw-secondary"
+
+            (click)="showContactForm = false">
+
+            Cancel
+
+          </button>
+
+        </div>
+
+
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ACTIVITY TIMELINE -->
+
+
+
+    <!-- BUILDER PROJECT MANAGEMENT -->
+
+<section class="lw-panel">
+
+
+
+  <div class="lw-panel-heading">
+
+    <div>
+
+      <h3>Builder Projects</h3>
+
+      <p class="lw-muted">
+
+        Manage construction and property projects associated with this company.
+
+      </p>
+
+    </div>
+
+
+
+    <button class="lw-primary"
+
+      type="button"
+
+      (click)="openProjectForm()">
+
+      + Add Project
+
+    </button>
+
+  </div>
+
+
+
+  <div class="lw-table-wrap">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>Project Name</th>
+
+          <th>Type</th>
+
+          <th>Location</th>
+
+          <th>Project Status</th>
+
+          <th>Source</th>
+
+          <th>Actions</th>
+
+        </tr>
+
+      </thead>
+
+
+
+      <tbody>
+
+        <tr *ngFor="let project of leadProjects">
+
+          <td>
+
+            <strong>{{ project.projectName }}</strong>
+
+            <small>{{ project.address || 'Address not provided' }}</small>
+
+          </td>
+
+
+
+          <td>{{ project.projectType }}</td>
+
+
+
+          <td>
+
+            {{ project.area ? project.area + ', ' : '' }}
+
+            {{ project.city }}
+
+          </td>
+
+
+
+          <td>
+
+            <span class="lw-priority">
+
+              {{ project.projectStatus }}
+
+            </span>
+
+          </td>
+
+
+
+          <td>{{ project.source }}</td>
+
+
+
+          <td>
+
+            <button class="lw-secondary"
+
+              type="button"
+
+              (click)="deleteDatabaseProject(project)">
+
+              Delete
+
+            </button>
+
+          </td>
+
+        </tr>
+
+
+
+        <tr *ngIf="leadProjects.length === 0">
+
+          <td colspan="6" class="lw-empty">
+
+            No projects registered for this company.
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+
+  <!-- ADD PROJECT FORM -->
+
+  <div *ngIf="showProjectForm" class="lw-form-grid">
+
+
+
+    <label>Project Name *
+
+      <input
+
+        [(ngModel)]="projectForm.projectName"
+
+        placeholder="Example: Sunrise Residency Phase 2">
+
+    </label>
+
+
+
+    <label>Project Type
+
+      <select [(ngModel)]="projectForm.projectType">
+
+        <option value="Residential">Residential</option>
+
+        <option value="Commercial">Commercial</option>
+
+        <option value="Mixed Use">Mixed Use</option>
+
+        <option value="Other">Other</option>
+
+      </select>
+
+    </label>
+
+
+
+    <label>Project Status
+
+      <select [(ngModel)]="projectForm.projectStatus">
+
+        <option value="Planned">Planned</option>
+
+        <option value="Under Construction">Under Construction</option>
+
+        <option value="Completed">Completed</option>
+
+        <option value="On Hold">On Hold</option>
+
+        <option value="Unknown">Unknown</option>
+
+      </select>
+
+    </label>
+
+
+
+    <label>City *
+
+      <input [(ngModel)]="projectForm.city">
+
+    </label>
+
+
+
+    <label>Area
+
+      <input
+
+        [(ngModel)]="projectForm.area"
+
+        placeholder="Example: Saravanampatti">
+
+    </label>
+
+
+
+    <label>Address
+
+      <input
+
+        [(ngModel)]="projectForm.address"
+
+        placeholder="Full project address">
+
+    </label>
+
+
+
+    <label>Source
+
+      <select [(ngModel)]="projectForm.source">
+
+        <option value="Manual">Manual</option>
+
+        <option value="Google Maps">Google Maps</option>
+
+        <option value="Website">Website</option>
+
+        <option value="Referral">Referral</option>
+
+        <option value="Other">Other</option>
+
+      </select>
+
+    </label>
+
+
+
+    <label>Source URL
+
+      <input
+
+        [(ngModel)]="projectForm.sourceUrl"
+
+        placeholder="https://example.com">
+
+    </label>
+
+
+
+    <label class="lw-form-full">Project Notes
+
+      <textarea
+
+        rows="3"
+
+        [(ngModel)]="projectForm.notes"
+
+        placeholder="Project size, requirements, transport needs...">
+
+      </textarea>
+
+    </label>
+
+
+
+    <div class="lw-form-full lw-proposal-actions">
+
+
+
+      <button class="lw-primary"
+
+        type="button"
+
+        [disabled]="projectSaving"
+
+        (click)="saveDatabaseProject()">
+
+        {{ projectSaving ? 'Saving...' : 'Save Project' }}
+
+      </button>
+
+
+
+      <button class="lw-secondary"
+
+        type="button"
+
+        (click)="showProjectForm = false">
+
+        Cancel
+
+      </button>
+
+
+
+    </div>
+
+
+
+  </div>
+
+
+
+</section>
+
+    <section class="lw-panel">  
+
+
+
+      <h3>Activity Timeline</h3>
+
+
+
+      <p class="lw-muted">
+
+        Record communication and follow-up activities.
+
+      </p>
+
+
+
+      <div class="lw-form-grid">
+
+
+
+        <label>Activity Type
+
+          <select [(ngModel)]="activityForm.activityType">
+
+            <option value="Call">Call</option>
+
+            <option value="Email">Email</option>
+
+            <option value="WhatsApp">WhatsApp</option>
+
+            <option value="Meeting">Meeting</option>
+
+            <option value="Site Visit">Site Visit</option>
+
+            <option value="Note">Note</option>
+
+            <option value="Proposal">Proposal</option>
+
+            <option value="Follow-up">Follow-up</option>
+
+          </select>
+
+        </label>
+
+
+
+        <label>Contact Name
+
+          <input [(ngModel)]="activityForm.contactName"
+
+            placeholder="Who did you contact?">
+
+        </label>
+
+
+
+        <label class="lw-form-full">Subject *
+
+          <input [(ngModel)]="activityForm.subject"
+
+            placeholder="Example: Discussed monthly transport requirements">
+
+        </label>
+
+
+
+        <label class="lw-form-full">Details
+
+          <textarea rows="3"
+
+            [(ngModel)]="activityForm.details"
+
+            placeholder="Enter communication notes..."></textarea>
+
+        </label>
+
+
+
+        <label>Next Follow-up
+
+          <input type="datetime-local"
+
+            [ngModel]="activityForm.nextFollowUpAt"
+
+            (ngModelChange)="activityForm.nextFollowUpAt = $event">
+
+        </label>
+
+
+
+      </div>
+
+
+
+      <button class="lw-primary"
+
+        type="button"
+
+        [disabled]="activitySaving"
+
+        (click)="saveDatabaseActivity()">
+
+        {{ activitySaving ? 'Saving...' : 'Record Activity' }}
+
+      </button>
+
+
+
+      <div class="lw-activity-list">
+
+
+
+        <article class="lw-follow-item"
+
+          *ngFor="let activity of leadActivities">
+
+
+
+          <span class="lw-follow-icon">●</span>
+
+
+
+          <div>
+
+            <strong>{{ activity.subject }}</strong>
+
+
+
+            <small>
+
+              {{ activity.activityType }} ·
+
+              {{ activity.contactName || 'No contact specified' }}
+
+            </small>
+
+
+
+            <small>{{ activity.details }}</small>
+
+
+
+            <small>
+
+              {{ activity.occurredAt | date:'medium' }}
+
+            </small>
+
+
+
+            <small *ngIf="activity.nextFollowUpAt">
+
+              Next follow-up:
+
+              {{ activity.nextFollowUpAt | date:'medium' }}
+
+            </small>
+
+          </div>
+
+
+
+        </article>
+
+
+
+        <p class="lw-empty" *ngIf="leadActivities.length === 0">
+
+          No activity recorded yet.
+
+        </p>
+
+
+
+      </div>
+
+
+
+    </section>
+
+
+
+  </div>
+
+
+
+</ng-container>
+
+
+
+
+
+
+
+      <!-- PIPELINE: separate sales-stage Kanban board -->
+
+       <!-- DATABASE PIPELINE -->
+
+<ng-container *ngIf="activePage === 'Pipeline'">
+
+
+
+  <section class="lw-panel">
+
+
+
+    <div class="lw-panel-heading">
+
+      <div>
+
+        <h2>Sales Pipeline</h2>
+
+        <p class="lw-muted">
+
+          Track actual CRM leads through each sales stage.
+
+        </p>
+
+      </div>
+
+
+
+      <button class="lw-secondary"
+
+        type="button"
+
+        (click)="loadDatabaseLeads()">
+
+        ↻ Refresh
+
+      </button>
+
+    </div>
+
+
+
+    <p *ngIf="notice" class="lw-table-foot">
+
+      {{ notice }}
+
+    </p>
+
+
+
+    <p *ngIf="dbLoading" class="lw-muted">
+
+      Loading pipeline...
+
+    </p>
+
+
+
+    <div class="lw-sales-board" *ngIf="!dbLoading">
+
+
+
+      <section
+
+        class="lw-sales-column"
+
+        *ngFor="let stage of stages">
+
+
+
+        <header
+
+          class="lw-sales-column-header"
+
+          [attr.data-stage]="stage">
+
+
+
+          <strong>{{ stage }}</strong>
+
+
+
+          <span>{{ databaseStageCount(stage) }}</span>
+
+        </header>
+
+
+
+        <article
+
+          class="lw-sales-card"
+
+          *ngFor="let lead of databaseStageLeads(stage)">
+
+
+
+          <strong>{{ lead.companyName }}</strong>
+
+
+
+          <small>
+
+            {{ lead.contactPerson || 'No contact person' }}
+
+          </small>
+
+
+
+          <div class="lw-sales-card-meta">
+
+            {{ lead.city }} · {{ lead.leadType }}
+
+          </div>
+
+
+
+          <span
+
+            class="lw-priority"
+
+            [class.high]="lead.priority === 'High'">
+
+            {{ lead.priority }} priority
+
+          </span>
+
+
+
+          <label class="lw-stage-control">
+
+            Change stage
+
+
+
+            <select
+
+              [ngModel]="lead.status"
+
+              (ngModelChange)="changePipelineLeadStatus(lead, $event)">
+
+
+
+              <option value="New">New</option>
+
+              <option value="Qualified">Qualified</option>
+
+              <option value="Contacted">Contacted</option>
+
+              <option value="Proposal Sent">Proposal Sent</option>
+
+              <option value="Won">Won</option>
+
+              <option value="Lost">Lost</option>
+
+            </select>
+
+          </label>
+
+
+
+        </article>
+
+
+
+        <p
+
+          class="lw-column-empty"
+
+          *ngIf="databaseStageCount(stage) === 0">
+
+          No leads in this stage
+
+        </p>
+
+
+
+      </section>
+
+
+
+    </div>
+
+
+
+    <p class="lw-table-foot">
+
+      Pipeline data is retrieved from PostgreSQL.
+
+      Stage changes are saved through the .NET API.
+
+    </p>
+
+
+
+  </section>
+
+
+
+</ng-container>
+
+
+
+      <!-- PROPOSALS: Proposal Studio matching the design PDF -->
+
+       
+<!-- DATABASE CONNECTED PROPOSAL STUDIO -->
+<ng-container *ngIf="activePage === 'Proposals'">
+
+  <section class="lw-proposal-studio">
+
+    <div class="lw-studio-heading">
+      <div>
+        <h2>Proposal Studio</h2>
+        <p>Create, manage and send proposals using live CRM records.</p>
+      </div>
+      <span class="lw-demo-badge">DATABASE CONNECTED</span>
+    </div>
+
+    <p *ngIf="notice" class="lw-table-foot">{{ notice }}</p>
+
+    <!-- PROPOSAL EDITOR -->
+    <div class="lw-proposal-grid">
+
+      <section class="lw-panel lw-proposal-form">
+
+        <h3>
+          {{ editingDatabaseProposalId ? 'Edit Proposal' : 'Create New Proposal' }}
+        </h3>
+
+        <label>CRM Lead *</label>
+        <select
+          [(ngModel)]="databaseProposalForm.leadId"
+          (ngModelChange)="selectProposalLead($event)">
+          <option value="">Select a database lead</option>
+          <option *ngFor="let lead of databaseLeads" [value]="lead.id">
+            {{ lead.companyName }} - {{ lead.city }}
+          </option>
+        </select>
+
+        <label>Project</label>
+        <select [(ngModel)]="databaseProposalForm.projectId">
+          <option [ngValue]="null">No specific project</option>
+          <option *ngFor="let project of proposalProjects" [value]="project.id">
+            {{ project.projectName }}
+          </option>
+        </select>
+
+        <label>Proposal Template</label>
+        <select #templateSelect
+          (change)="applyDatabaseProposalTemplate(templateSelect.value)">
+          <option value="">Select a template</option>
+          <option *ngFor="let template of proposalTemplates" [value]="template.id">
+            {{ template.templateName }}
+          </option>
+        </select>
+
+        <label>Proposal Title *</label>
+        <input
+          [(ngModel)]="databaseProposalForm.title"
+          placeholder="Enter proposal title">
+
+        <label>Email Subject *</label>
+        <input
+          [(ngModel)]="databaseProposalForm.subject"
+          placeholder="Enter email subject">
+
+        <label>Recipient Name</label>
+        <input
+          [(ngModel)]="databaseProposalForm.recipientName"
+          placeholder="Contact person">
+
+        <label>Recipient Email</label>
+        <input
+          type="email"
+          [(ngModel)]="databaseProposalForm.recipientEmail"
+          placeholder="customer@example.com">
+
+        <label>Proposal Amount (INR) *</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="databaseProposalForm.amount">
+
+        <label>Proposal Valid Until</label>
+        <input
+          type="date"
+          [(ngModel)]="databaseProposalForm.validUntil">
+
+        <label>Proposal Content *</label>
+        <textarea
+          rows="9"
+          [(ngModel)]="databaseProposalForm.content"
+          placeholder="Enter proposal details, services, commercial terms and conditions...">
+        </textarea>
+
+        <div class="lw-proposal-actions">
+          <button
+            class="lw-primary"
+            type="button"
+            [disabled]="proposalSaving"
+            (click)="saveDatabaseProposal()">
+            {{ proposalSaving ? 'Saving...' : (editingDatabaseProposalId ? 'Update Proposal' : 'Save Draft') }}
+          </button>
+
+          <button
+            class="lw-secondary"
+            type="button"
+            (click)="resetDatabaseProposalForm()">
+            Clear Form
+          </button>
+        </div>
+
+        <p class="lw-table-foot">
+          Proposals are saved in PostgreSQL. Saving a proposal does not send an email.
+        </p>
+
+      </section>
+
+      <!-- LIVE PREVIEW -->
+      <section class="lw-panel lw-email-preview">
+
+        <div class="lw-preview-top">
+          <div>
+            <span class="lw-preview-dot"></span>
+            <strong>Proposal Preview</strong>
+          </div>
+          <span>LIVE</span>
+        </div>
+
+        <div class="lw-email-subject">
+          <strong>Subject:</strong>
+          {{ databaseProposalForm.subject || 'Proposal subject' }}
+        </div>
+
+        <div class="lw-email-body">
+
+          <p>
+            Dear
+            {{ databaseProposalForm.recipientName || 'Customer' }},
+          </p>
+
+          <h2>{{ databaseProposalForm.title || 'Proposal Title' }}</h2>
+
+          <p>
+            {{ databaseProposalForm.content || 'Your proposal content will appear here.' }}
+          </p>
+
+          <p>
+            <strong>Proposal Amount:</strong>
+            ₹{{ databaseProposalForm.amount || 0 }}
+          </p>
+
+          <p>
+            <strong>Valid Until:</strong>
+            {{ databaseProposalForm.validUntil || 'Not specified' }}
+          </p>
+
+          <p>Regards,<br><strong>DialTruck Team</strong></p>
+
+        </div>
+
+        <div class="lw-preview-footer">
+          <p>
+  Selected Lead:
+  {{ getDatabaseLeadName(databaseProposalForm.leadId) }}
+</p>
+          <p>Live preview only. No email is sent from this editor.</p>
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- SAVED DATABASE PROPOSALS -->
+    <section class="lw-panel" style="margin-top: 24px;">
+
+      <div class="lw-panel-heading">
+        <div>
+          <h3>Saved Proposals</h3>
+          <p>Proposal records retrieved from PostgreSQL.</p>
+        </div>
+
+        <button
+          class="lw-secondary"
+          type="button"
+          (click)="loadDatabaseProposals()">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <p *ngIf="proposalsLoading" class="lw-muted">
+        Loading proposals...
+      </p>
+
+      <div class="lw-table-wrap" *ngIf="!proposalsLoading">
+
+        <table class="lw-table">
+          <thead>
+            <tr>
+              <th>PROPOSAL NUMBER</th>
+              <th>TITLE</th>
+              <th>COMPANY</th>
+              <th>AMOUNT</th>
+              <th>STATUS</th>
+              <th>CREATED</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let proposal of databaseProposals">
+
+              <td>{{ proposal.proposalNumber }}</td>
+
+              <td>{{ proposal.title }}</td>
+
+              <td>{{ proposal.leadName }}</td>
+
+              <td>₹{{ proposal.amount | number:'1.2-2' }}</td>
+
+              <td>
+                <span class="lw-status">
+                  {{ proposal.status }}
+                </span>
+              </td>
+
+              <td>{{ proposal.createdAt | date:'dd MMM yyyy' }}</td>
+
+              <td>
+                <button
+                  class="lw-secondary"
+                  type="button"
+                  (click)="editDatabaseProposal(proposal)">
+                  Edit
+                </button>
+              </td>
+
+            </tr>
+
+            <tr *ngIf="databaseProposals.length === 0">
+              <td colspan="7">
+                No proposals found. Create your first proposal above.
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+      <p class="lw-table-foot">
+        Total database proposals: {{ databaseProposals.length }}
+      </p>
+
+    </section>
+
+  </section>
+
+</ng-container>
+
+
+
+
+      <!-- DATABASE FOLLOW-UP MANAGEMENT -->
+      <ng-container *ngIf="activePage === 'Follow-ups'">
+        <section class="lw-panel">
+
+          <div class="lw-panel-heading">
+            <div>
+              <h2>Follow-up Management</h2>
+              <p class="lw-muted">
+                Track scheduled follow-ups from your actual CRM activities.
+              </p>
+            </div>
+
+            <button class="lw-secondary"
+              type="button"
+              (click)="loadDatabaseFollowUps()">
+              ↻ Refresh
+            </button>
+          </div>
+
+          <p *ngIf="notice" class="lw-table-foot">
+            {{ notice }}
+          </p>
+
+          <div class="lw-stats">
+            <article>
+              <span>Total Follow-ups</span>
+              <strong>{{ databaseFollowUps.length }}</strong>
+            </article>
+
+            <article>
+              <span>Pending</span>
+              <strong>{{ pendingFollowUpsCount }}</strong>
+            </article>
+
+            <article>
+              <span>Completed</span>
+              <strong>{{ completedFollowUpsCount }}</strong>
+            </article>
+
+            <article>
+              <span>Overdue</span>
+              <strong>{{ overdueFollowUpsCount }}</strong>
+            </article>
+          </div>
+
+          <div class="lw-list-toolbar">
+            <select [(ngModel)]="followUpFilter">
+              <option value="Pending">Pending Follow-ups</option>
+              <option value="Completed">Completed Follow-ups</option>
+              <option value="All">All Follow-ups</option>
+            </select>
+          </div>
+
+          <p *ngIf="followUpsLoading" class="lw-muted">
+            Loading follow-ups from PostgreSQL...
+          </p>
+
+          <div *ngIf="!followUpsLoading">
+            <article class="lw-follow-item"
+              *ngFor="let item of filteredDatabaseFollowUps">
+
+              <span class="lw-follow-icon">◷</span>
+
+              <div class="lw-follow-content">
+                <strong>{{ item.lead.companyName }}</strong>
+
+                <small>
+                  {{ item.activity.activityType }} ·
+                  {{ item.activity.contactName || 'No contact specified' }}
+                </small>
+
+                <p>{{ item.activity.subject }}</p>
+
+                <small>{{ item.activity.details }}</small>
+
+                <small>
+                  Due:
+                  {{ item.activity.nextFollowUpAt | date:'medium' }}
+                </small>
+
+                <span class="lw-priority"
+                  [class.high]="isFollowUpOverdue(item)">
+                  {{ item.activity.completed ? 'Completed' :
+                    (isFollowUpOverdue(item) ? 'Overdue' : 'Pending') }}
+                </span>
+              </div>
+
+              <button
+                *ngIf="!item.activity.completed"
+                class="lw-primary"
+                type="button"
+                (click)="completeDatabaseFollowUp(item)">
+                Complete
+              </button>
+
+              <span *ngIf="item.activity.completed" aria-label="Completed">
+                ✓
+              </span>
+
+            </article>
+
+            <p class="lw-empty"
+              *ngIf="filteredDatabaseFollowUps.length === 0">
+              No follow-ups found for this filter.
+            </p>
+          </div>
+
+          <p class="lw-table-foot">
+            Follow-up records are retrieved from the CRM activity database.
+            Completion updates are saved through the .NET API.
+          </p>
+
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="activePage === 'Reports'">
+
+        <div class="lw-stats">
+
+          <article><span>Total demo leads</span><strong>{{ totalLeads }}</strong></article>
+
+          <article><span>Contacted and later</span><strong>{{ contactedCount }}</strong></article>
+
+          <article><span>Proposals</span><strong>{{ proposalCount }}</strong></article>
+
+          <article><span>Won</span><strong>{{ wonCount }}</strong></article>
+
+        </div>
+
+        <section class="lw-panel"><h2>Report export</h2><p class="lw-muted">Export the currently listed demo lead records as a CSV file.</p><button class="lw-primary" (click)="exportDemoCsv()">Export demo report ↓</button></section>
+
+      </ng-container>
+
+
+
+      <ng-container *ngIf="activePage === 'Settings'">
+
+        <section class="lw-panel"><h2>Workspace settings</h2><p class="lw-muted">Lead discovery is currently in demo mode. Connect an approved Places API key on the backend before enabling live business search.</p><div class="lw-setting-row"><span>Lead source</span><strong>Demo data</strong></div><div class="lw-setting-row"><span>CRM database</span><strong>Existing DialTruck API</strong></div><div class="lw-setting-row"><span>Live map search</span><strong>Not connected</strong></div></section>
+
+      </ng-container>
+
+
+
+      <footer class="lw-footer">DialTruck Leads Workspace · Demo records are fictional · Live discovery requires API integration</footer>
+
+    </div>
+
+  </main>
+
+</div>
